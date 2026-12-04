@@ -1,0 +1,105 @@
+# HodgeStatement
+
+A self-contained, zero-`sorry`, standard-axioms-only Lean 4 formalization of **Grothendieck's
+amended Generalized Hodge Conjecture** and **the classical Hodge Conjecture**, built on Mathlib
+`v4.36.0` with no schemes, no manifold atlases, no Kähler metrics, no harmonic analysis, no Stokes
+integration, and no cycle-class map.
+
+This repository is a **superset** of [`hodge-computer/statement`](https://github.com/hodge-computer/statement)
+(commit `f65f5af`, Apache-2.0), whose five statement modules are vendored here verbatim. Every
+addition is listed in [`ADDITIONS.md`](ADDITIONS.md).
+
+## What is here
+
+| Module | Content |
+|---|---|
+| `HodgeStatement.ProjectiveVariety` | smooth projective varieties `X ⊆ ℂℙ^N`, Zariski Krull dimension |
+| `HodgeStatement.HolomorphicDeRham` | `Ω^{•,hol}_{X^an}`, basic locally-holomorphic forms on the affine cone |
+| `HodgeStatement.BettiCohomology` | derived sheaf cohomology, hypercohomology, excision/restriction, conjugation, Hodge filtration |
+| `HodgeStatement.Statement` | `GeneralizedHodgeConjecture`, `OrdinaryHodgeConjecture` |
+| `HodgeStatement.SanityChecks` | non-vacuity: filtration decreasing and starting at `⊤`, `ℂℙ^0` has dimension 0 |
+| `HodgeStatement.` *(19 more)* | the structure theorems below |
+| `HodgeStatement.Faithful` | the production entry point |
+
+The first five are upstream. The rest are ours.
+
+## What the additions establish
+
+The upstream statement is faithful but says nothing about the **structure** of the objects in it.
+The 20 extra modules prove that the definitions behave as the textbook says they should — which is
+what makes the statement checkable by a reader rather than merely well-typed:
+
+**The Hodge side meets the textbook condition.**
+`hasHodgeConiveau_two_mul_iff`: `HasHodgeConiveau X (2p) p H ⟺ complexify H ≤ H^{p,p}`.
+The ported generalized statement's hypothesis, read at degree `2p` and coniveau `p`, is exactly
+the textbook condition on a rational Hodge class. Both directions are proved.
+
+**The two wordings of the Clay statement agree.**
+`ordinaryHodgeConjecture_iff_coniveauForm`: describing a Hodge class as "its line has coniveau
+`≥ p`" or as "its complexification lies in `H^{p,p}`" gives the same conjecture. Proved both
+ways — so the formalization's meaning does not depend on which description is chosen.
+
+**Coefficient extension is injective.**
+`bettiToComplex_injective`, `complexify_eq_bot_iff`. A rational subspace vanishes **iff** its
+complexification does. Non-trivial: it needs a `ℚ`-linear left inverse of `ℚ → ℂ`, which exists
+because `ℚ` is a division ring — a ring homomorphism `ℂ → ℚ` does **not** exist and is not what
+is needed. (Credit: `hodge-computer/statement` PR #1.)
+
+**The coniveau predicates are monotone, and the unconditional case is genuinely unconditional.**
+`hasHodgeConiveau_antitone`, `hasGeometricConiveau_antitone`, and
+`generalizedHodgeConjecture_of_lt_unconditional`: for `k < c` the generalized conjecture holds
+with **no hypotheses at all**, in both directions.
+
+**The easy direction of the Hodge conjecture, for every cycle class.**
+`hodgeConjecture_holds_for_cycleClasses`: a class coming from a codimension-`p` algebraic cycle
+satisfies both the hypothesis and the conclusion. This needs no conjecture.
+
+**…but the cycle-class map is not pinned by its advertised properties.**
+`zero_satisfies_class_properties` and `isAdmissible_zero/add/smul`: the zero class also satisfies
+both properties, and the admissible set is closed under addition and rational scaling — so it is
+either `{0}` or the entire line, and **no argument of this shape can single out the geometric
+class**. This is a proved **negative** result, recorded so that no claim of "pinned cycle class" can
+be made on the strength of those two properties.
+
+**The domain is inhabited.** `smoothProjectiveVariety_zero_zero_inhabited`, `generalizedHodgeConjecture_domain_inhabited`.
+A statement quantified over an empty domain is true for free; this rules that out for `ℂℙ^0`.
+
+**The filtration actually terminates.** `hodgeComponent_eq_bot_of_gt` and friends: `H^{p,q} = ⊥`
+for `p > d`.
+
+## What is *not* established
+
+Three gaps, named precisely rather than papered over:
+
+1. `bettiQ_nontrivial_obligation` — nobody here computes `H^k` of a specific variety. Non-vacuity
+   is argued structurally (filtration, inhabited domain), not by exhibiting nonzero cohomology.
+2. `restriction_from_empty_is_zero_obligation` — the last step needs `freeZ X ⊥` to be a zero
+   object, i.e. a colimit over an empty cover. Mathlib has no `IsZero (freeZ …)`.
+3. **No geometric Gysin class.** Constructing it needs cup-product, proper pushforward, and a
+   cycle-class construction in Betti cohomology. None of that exists in this dependency cone.
+
+## Verification
+
+```
+lake build                      0 errors, 0 sorry
+#print axioms on 9 key theorems  ⊆ {propext, Classical.choice, Quot.sound}
+python3 scripts/audit.py        exit 0
+```
+
+`scripts/audit.py` is a **state** check, not a build wrapper: it counts modules, lines, theorems,
+and unresolved gaps, resolves every identifier cited in the prose against the actual declarations,
+and checks three load-bearing claims about this repository's own history. It exits non-zero on any
+mismatch. It was written after a run in which it printed `PASS` while resolving 0 of 25 names —
+the assertion tested `len(errors) == 0` on a list that was never filled. Every check in it now has
+a demonstrated failing case.
+
+## Build
+
+```bash
+lake exe cache get   # or: lake build   (Mathlib from source, ~1h)
+lake build
+```
+
+## Licence
+
+Apache-2.0. The five upstream modules are © the `hodge-computer` authors, vendored unmodified.

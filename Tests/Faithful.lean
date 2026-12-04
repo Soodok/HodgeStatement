@@ -1,0 +1,76 @@
+import HodgeStatement.Faithful
+
+/-!
+# Identity and non-vacuity at the entry point
+
+A build proves each declaration elaborates. It does not prove that the declaration at the entry
+point is the *same* proposition upstream defines, nor that the non-vacuity witnesses exported are
+the ones intended. Both are checked here.
+
+The first two examples are `rfl`: any edit that restates the proposition at the entry point instead
+of re-exporting it stops compiling.
+-/
+
+namespace Tests.Faithful
+
+open HodgeStatement HodgeStatement.Faithful
+
+open scoped Topology
+
+/-- `clayHodgeFaithful` is `OrdinaryHodgeConjecture`, definitionally. -/
+example : clayHodgeFaithful = OrdinaryHodgeConjecture := rfl
+
+/-- `grothendieckHodgeFaithful` is `GeneralizedHodgeConjecture`, definitionally. -/
+example : grothendieckHodgeFaithful = GeneralizedHodgeConjecture := rfl
+
+/-- The classical statement is derived from the generalized one inside Lean. -/
+example : grothendieckHodgeFaithful → clayHodgeFaithful :=
+  clayHodgeFaithful_of_grothendieck
+
+/-- Non-vacuity: the filtration is decreasing. -/
+example {N d : ℕ} (X : SmoothProjectiveVariety N d) (k p q : ℕ) (hpq : p ≤ q) :
+    hodgeFiltration X k q ≤ hodgeFiltration X k p :=
+  clayHodgeFaithful_filtration_antitone X k p q hpq
+
+/-- Non-vacuity: the filtration starts at the whole group. -/
+example {N d : ℕ} (X : SmoothProjectiveVariety N d) (k : ℕ) :
+    hodgeFiltration X k 0 = ⊤ :=
+  clayHodgeFaithful_filtration_zero X k
+
+/-- The domain is inhabited: `ℂℙ^0` has Zariski dimension zero. -/
+example : zariskiDim (Set.univ : Set (CP 0)) = 0 :=
+  clayHodgeFaithful_cp0_dim
+
+/-- The hypothesis at `(2p,p)` is the textbook condition, both directions. -/
+example {N d : ℕ} (X : SmoothProjectiveVariety N d) (p : ℕ)
+    (H : Submodule ℚ (BettiQ X.topCat ((2 * p : ℕ) : ℤ))) :
+    HasHodgeConiveau X (2 * p) p H ↔ complexify H ≤ hodgeComponent X (2 * p) p p :=
+  clayHodgeFaithful_component_iff X p H
+
+/-- The two descriptions of a Hodge class give the same conjecture. -/
+example : clayHodgeFaithful ↔ clayHodgeFaithful_coniveauForm :=
+  clayHodgeFaithful_forms_agree
+
+/-- The easy direction of the Hodge conjecture, for every cycle class, with no conjecture used. -/
+example {N d : ℕ} (X : SmoothProjectiveVariety N d) (p : ℕ)
+    (D : CycleClassDatum X) (Z : D.Cycle p) :
+    HasHodgeConiveau X (2 * p) p (Submodule.span ℚ {D.cl p Z}) ∧
+      HasGeometricConiveau X (2 * p) p (Submodule.span ℚ {D.cl p Z}) :=
+  clayHodgeFaithful_easyDirection X p D Z
+
+/-- The zero class is admissible -- the negative result behind "the two properties do not pin the
+map". -/
+example {N d : ℕ} (X : SmoothProjectiveVariety N d) (Cycle : ℕ → Type)
+    (support : ∀ p : ℕ, Cycle p → Set (CP N))
+    (hclosed : ∀ p (Z : Cycle p), IsClosed[zariskiTopology N] (support p Z)) :
+    IsAdmissibleCycleClassMap (X := X) Cycle support hclosed (fun _ _ => 0) :=
+  clayHodgeFaithful_admissible_zero X Cycle support hclosed
+
+/-- Beyond the cohomological degree the conjecture's implication holds with no remaining
+hypothesis beyond the coniveau one. -/
+example {N d : ℕ} (X : SmoothProjectiveVariety N d) {k c : ℕ} (hc : k < c)
+    (H : Submodule ℚ (BettiQ X.topCat k)) (h : HasHodgeConiveau X k c H) :
+    HasGeometricConiveau X k c H :=
+  clayHodgeFaithful_out_of_degree X hc H h
+
+end Tests.Faithful

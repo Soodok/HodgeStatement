@@ -1,0 +1,22 @@
+HodgeStatement
+
+This repository contains code from two sources.
+
+1. HodgeStatement/ProjectiveVariety.lean, HolomorphicDeRham.lean, BettiCohomology.lean,
+   Statement.lean and SanityChecks.lean are vendored unmodified from
+
+       https://github.com/hodge-computer/statement
+
+   at commit f65f5af (2026-12-02), which is licensed under the Apache License, Version 2.0.
+   Copyright belongs to the hodge-computer authors. scripts/audit.py asserts their SHA-256
+   sums, so any accidental modification fails CI.
+
+   EQUIVALENCE.md is likewise vendored from that repository.
+
+2. Everything else (19 structure modules, HodgeStatement/Faithful.lean, Tests/, Probes/,
+   scripts/) was written for this repository.
+
+One proof is credited to a third party: bettiToComplex_injective and complexify_eq_bot_iff
+in HodgeStatement/CoefficientInjectivity.lean follow the argument in
+https://github.com/hodge-computer/statement/pull/1 by Robby955. The statement and proof
+shape are theirs; the v4.36 rendering here needed no new mathematics.
