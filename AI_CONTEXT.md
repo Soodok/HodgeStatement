@@ -1,93 +1,86 @@
 # AI_CONTEXT
 
-## 当前进度（2026-12-05 02:20）
+## 当前进度（2026-12-05 04:20）
 
-仓库 `G:/HodgeWeave/hodge-faithful` 已完整构建、验证、推送，云端 CI 全绿。**三条缺口中的第三条
-（空开集限制为零）本轮已证成**，不再是缺口。
+仓库 `G:/HodgeWeave/hodge-faithful` 已完整构建、验证、推送，云端 CI 全绿。
 
 实测状态（Mathlib fc4f59e / Lean v4.36.0）：
 
 ```
-lake build                       6958 jobs, exit 0
+lake build                       6962 jobs, exit 0
 lake build Tests                 exit 0
-axiom audit (9 theorems)         仅 {propext, Classical.choice, Quot.sound}
-scripts/audit.py                 10 checks, 0 failures, 0 skipped, 342 decls, 30 modules
+axiom audit                      全部声明仅 {propext, Classical.choice, Quot.sound}
+scripts/audit.py                 10 checks, 0 failures, 0 skipped, 365 decls, 32 modules
 scripts/mutation_test.py         10 mutations, 10 fired, 0 missed
-云端 CI                         6525087 success
+云端 CI                         f590e4e success
 ```
 
-远端：https://github.com/Soodok/HodgeStatement，head = 6525087。
+远端：https://github.com/Soodok/HodgeStatement，head = f590e4e。
 
-## 尚未闭合的缺口（剩 2 条，都是真基础设施缺口）
+## 仍然开着的缺口（3 条，性质未变）
 
-1. **`clayHodgeFaithful_quasiIso_obligation`（最锐）** — `ComplexComparison` 的四个字段里没有
-   `QuasiIso toComplex`；`hodgeFiltration` 只读 `C.toComplex`。所以本仓库证明的是「某个滤过」
-   满足猜想所需，而不是「这个滤过就是 Hodge 滤过」。`filtration_sharpness` 把这条依赖做成了
-   定理：`F^p = ⊤` 等价于每个 comparison 像都落在截断的 range 里，故零态射会把滤过压成离散
-   滤过。缺口实质是全纯 Poincaré 引理 + Dolbeault 消解 + Kähler 调和投影；Mathlib 无 complex
-   manifold、无 Hodge Laplacian、无椭圆算子理论。见 `HodgeStatement/FaithfulnessObligation.lean`。
-2. **`bettiQ_nontrivial_obligation`** — 无人算过具体簇的 `H^k`，非空真只能结构性论证。
+1. **`clayHodgeFaithful_quasiIso_obligation`（最锐）** — `ComplexComparison` 四个字段里没有
+   `QuasiIso toComplex`，`hodgeFiltration` 只读 `C.toComplex`。实质是全纯 Poincaré 引理 +
+   Dolbeault 消解 + Kähler 调和投影；Mathlib 无 complex manifold、无 Hodge Laplacian。
+   本轮的新证据：**`coniveauLevel X k 0 = ⊤` 不可证，正是因为它是完整的 Hodge 分解**。
+   这不是技术困难，是同一个缺口换了个入口。已写进 ConiveauFiltration 模块 docstring 与 README。
+2. **`bettiQ_nontrivial_obligation`** — 无人算过具体簇的 `H^k`。
 3. **几何 Gysin 类** — 需 cup-product、proper pushforward、Betti 上同调的 cycle-class 构造。
-   附注：`HasExt (AbSheaf X)` 探针 `failed to synthesize`，因为 Mathlib 在
-   `CategoryTheory/Sites` 下几乎没有 `EnoughInjectives`。cup product 不是接线活。
+   `HasExt (AbSheaf X)` 探针 `failed to synthesize`（`Sites/` 下 `EnoughInjectives` 只 1 处命中）。
 
-## 本轮（2026-12-05）关闭的缺口：空开集限制为零
+## 本轮（2026-12-05 后半）四个新结果，全部已上云
 
-`HodgeStatement/EmptyOpenVanishing.lean`（新模块，10 条声明）。论证链条：
+| 提交 | 模块 | 内容 |
+|---|---|---|
+| 82f9715 | EmptyOpenVanishing 增补 | `empty_sieve_not_cover_top_of_nonempty`：空筛在非空空间的
+  `⊤` 处**不**覆盖，证明第三步结论是关于「空」的而非「什么都覆盖」 |
+| db046c2 | HodgeDecompositionConj 重写 | `conjSubmodule_complexify` **无条件**成立（`H_ℂ` 对任意
+  有理子空间共轭不变）；`IsHodgeSubstructure` 假设从来没承重。同时纠正我自己写错的 docstring |
+| 2cbcf10 | ConiveauClosure（新） | `complexify_iSup`：复化对**任意规模**的上确界保持（二元版不够用）|
+| 9ddc1ec | ConiveauClosure 增补 | `hasHodgeConiveau_iSup` + `exists_maximal_hasHodgeConiveau`：
+  每一余维层级的**最大元**存在 |
+| f590e4e | ConiveauFiltration（新） | `coniveauLevel` 函数 + 四条性质（容许、极大、单调、终止）|
 
-1. `Opens.grothendieckTopology` 的定义是「筛 S 覆盖 U ⟺ U 的每个点都落在 S 的某个成员里」。
-   `U = ⊥` 没有点，于是**每个筛都覆盖 ⊥**，包括空筛（`bot_sieve_mem`）。
-2. 层在空筛处的层条件是空族、故相容、故合并元唯一，于是
-   `Subsingleton ((S.obj ⋙ forget).obj (op ⊥))`（`subsingleton_sections_bot`）。
-3. 两个伴随串起来（层化 `presheafToSheaf ⊣ sheafToPresheaf`，以及沿 `yoneda.obj ⊥` 加权的
-   自由-遗忘伴随 `AddCommGrpCat.free ⊣ forget`），再加 Yoneda，把 `freeZ X ⊥ ⟶ S` 识别成
-   第 2 步那个 subsingleton（`hom_freeZ_bot_equiv` / `subsingleton_hom_freeZ_bot`）。
-4. 取 `S := freeZ X ⊥`：恒等态射等于零态射，正是 `IsZero.iff_id_eq_zero`，得
-   `IsZero (freeZ X ⊥)`（`freeZ_bot_isZero`）。
-5. 于是 `HypercohomologyOn X ⊥ K k` 是**从零对象出发**的 hom 空间，故 subsingleton
-   （`subsingleton_hypercohomologyOn_bot`），于是 `bettiQRestrict X ⊥ k = 0`
-   （`bettiQRestrict_bot_eq_zero`），于是两条 obligation 定理都成立。
+## 三个值得单独记的技术点
 
-接线：`clayHodgeFaithful_emptyRestriction_holds`（obligation 变成定理）、
-`clayHodgeFaithful_zero_of_pure`（**coniveau 0 现在只需要纯度，该分支不再有任何未供给前提**）。
-README 缺口表从 4 条变 3 条，关掉的那条划掉并写证法梗概。
+1. **`complexify_iSup` 为什么不能由二元版套过来**：二元证明用 `Submodule.coe_sup`（二元 join 的
+   强制转换是逐点**和**），任意族没有这个事实，只有 `Submodule.iSup_eq_span`（是**并**的 ℚ-张成）。
+   所以元素不再能拆成两块，必须对并做 `span_induction` —— 这就是 `span_image_span`，其唯一有内容
+   的一步是把 ℚ 系数变成 ℂ 系数：`Submodule.smul_mem _ (algebraMap ℚ ℂ r)`。
+2. **`coniveauLevel X k 0 = ⊤` 不可证**：c=0 时容许性方程是 `H_ℂ = ⨆ p, H_ℂ ⊓ H^{p,k-p}`，取
+   `H = ⊤` 就得到完整 Hodge 分解。我第一版想证它，失败不是技术问题，是想顺手把仓库最锐的缺口
+   混过去。已写进模块与 README 明示。
+3. **termination 的证明形状**：先把容许性方程用 `have` 命名并写全 `⨆` 类型，再 `rw`；直接 `rw`
+   展开定义会把两边的复化同时改写，模式就匹配不上了。
 
-## 待办（按价值排序）
+## 本轮自己踩的坑（工具抓获，非事后回忆）
 
-1. `clayHodgeFaithful_quasiIso_obligation` 是本仓库现在**唯一**的语义忠实性缺口，也是最难的一条。
-   要动它等于要造 complex manifold + Dolbeault + 椭圆算子理论，属于新建数学基础设施，不是接线。
-2. `bettiQ_nontrivial_obligation`：需要具体算一个簇的上同调。最省的一条可能是 `CP 1`（曲线），
-   但那需要 singular cohomology 的 cup product 或 Čech 计算，Mathlib 里同样缺。
-3. 度数界与 2c 范围已经做到头了（`ConiveauTwoMul`）；再往前需要 `k ≥ 2c` 时的**正向**结论，
-   而那是猜想本身的内容，不是形式化能补的。
+1. **docstring 插进 docstring，第 6、7 次**（Faithful.lean 两次）。锚点 `theorem XXX` 在它自己的
+   docstring 里也出现，字符串插入就落在注释与声明之间，Lean 报 `unexpected token '--'`。
+   两次都用 `edit` 同时改两个边界修好。**这是本项目最高频的自伤模式，已确认 7 次。**
+2. **Python 补丁脚本静默空转**（ConiveauClosure 的 iSup₂/sSup 两条）：替换串没匹配，脚本却打印
+   `patched`，文件根本没变；然后我对**未改动的文件**跑构建并看到成功。后来读文件才发现。
+   规则：改完必须回读确认，不能只看构建结果。
+3. `⇑` 强制转换写法在 Lean 4.36 会报 `cannot coerce to function`，要用 `SetLike.coe` 或显式
+   `(P : Submodule ℚ ...)` 标注；`Submodule.map` 的 `σ₁₂` 必须显式给，默认会是 `ℚ → ℚ`。
+4. `coniveauLevel_zero` 与 `coniveauLevel_eq_bot_of_lt_two_mul` 我一开始都写错目标：前者不可证，
+   后者靠 `complexify_eq_bot_iff` 才通。
 
 ## 关键文件路径
 
 - 仓库：`G:/HodgeWeave/hodge-faithful/`
-- 本轮新模块：`HodgeStatement/EmptyOpenVanishing.lean`（关闭第三条缺口）
-- 上一轮新模块：`HodgeStatement/FaithfulnessObligation.lean`（把 quasiIso 提升为一等缺口）
-- 入口：`HodgeStatement/Faithful.lean`（命名空间是 `HodgeStatement.Faithful`，**不在** `HodgeStatement` 下）
-- 上游基准：`G:/HodgeWeave/.upstream_audit/statement/`（f65f5af，干净工作树）
-- 干净 git 配置：`G:/HodgeWeave/.gitconfig_clean`（空文件，去掉 ghproxy 重写）
-- 审计：`scripts/audit.py`；变异：`scripts/mutation_test.py`；公理：`scripts/axiom_audit.py`
+- 本轮新模块：`ConiveauClosure.lean`（族闭包 + 层级存在）、`ConiveauFiltration.lean`（滤过函数）
+- 入口：`HodgeStatement/Faithful.lean`（命名空间 `HodgeStatement.Faithful`）
+- 上游基准：`G:/HodgeWeave/.upstream_audit/statement/`（f65f5af）
+- 干净 git 配置：`G:/HodgeWeave/.gitconfig_clean`
 
-## 本轮自己踩的坑（都有工具证据，不是事后回忆）
+## 下一步（按价值）
 
-1. **docstring 插进 docstring，第 5 次**。锚点字符串在注释里也出现。已改为按**行号索引**整体搬移，
-   不再用字符串替换定位。这是本项目最高频的自伤模式，写进铁律。
-2. `Presheaf.IsSheaf` **不是**类型层面的层谓词。类型版是 `Presieve.IsSheaf`，桥梁是
-   根命名空间里的 `isSheaf_iff_isSheaf_of_type`（不是 `Presheaf.isSheaf_iff_isSheaf_of_type`，
-   也不是 `Presieve.` 前缀）。指错了会静默地拿不到层条件。
-3. `DerivedCategory.singleFunctor` 在这里拿不到可用的 `PreservesZeroMorphisms` 实例，
-   `Functor.map_isZero` 用不上；改用 `IsZero.of_iso` 搬运，或干脆绕开它（最终版连
-   `singleFunctorIsoCompQ` 都不需要）。
-4. 局部 `haveI := abelianAbSheaf X` 会**扰乱** `HasDerivedCategory` 的实例搜索（报
-   `Abelian` 对不上），删掉它反而通过。
-5. `Nat`-degree 的 `bettiQRestrict` 与 `Int`-degree 的两条 obligation 措辞不同，
-   `empty_complement_restriction_is_zero_holds`（Nat + complOpen）不能直接给
-   `restriction_from_empty_is_zero_obligation`（Int + ⊥），必须各用各的定理。
-5. 提交时把 19 个探针文件一起推上去了，下一个提交 `6525087` 清理掉。
-   `scripts/audit.py` 只用 `Probes/Negative.lean` 与 `Probes/Positive.lean`，那两个保留。
+1. quasiIso 缺口 = 本仓库唯一语义忠实性缺口。要动它需要 complex manifold + Dolbeault + 椭圆算子，
+   属于新建数学基础设施，不是接线。**本轮已从两个不同入口撞到它**（`filtration_sharpness`、
+   `coniveauLevel X k 0 = ⊤`），这是它是真承重的证据。
+2. `bettiQ_nontrivial`：需要具体算一个簇的上同调，Mathlib 缺 singular cohomology 的 cup product。
+3. 几何 Gysin：需要 `EnoughInjectives (AbSheaf X)`，Mathlib 在 `Sites/` 下几乎没有。
 
 ---
 
