@@ -124,6 +124,14 @@ over all admissible subspaces disappears, leaving a finite list of objects `(X, 
 not buy: no new evidence for the conjecture itself, and `coniveauLevel` is not computed for any
 variety.
 
+**There is a greatest rational sub-Hodge structure of `H^k`.** `exists_greatest_subHodgeStructure`:
+the `c = 0` level, spelled out as the canonical object readers of the theory already care about,
+rather than only as an instance of the level-existence theorem. Note what it does not say: it does
+**not** say that greatest structure is `⊤`. Being the greatest sub-Hodge structure is compatible with
+ambient cohomology having pieces outside every sub-Hodge structure — that would contradict the full
+Hodge decomposition. The distinction is exactly the open quasi-isomorphism gap, and the module says so
+at the point where a reader might otherwise assume `F^0 = ⊤`.
+
 **The coniveau filtration exists as a function.** `coniveauLevel X k c` is the greatest subspace of
 Hodge coniveau `≥ c`, and it is proved admissible (`coniveauLevel_isAdmissible`), maximal
 (`le_coniveauLevel`), decreasing (`coniveauLevel_antitone`), and terminating: zero for `k < 2c`

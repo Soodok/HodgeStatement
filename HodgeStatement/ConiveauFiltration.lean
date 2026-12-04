@@ -83,4 +83,41 @@ theorem coniveauLevel_eq_bot_of_lt_two_mul {N d : ℕ} (X : SmoothProjectiveVari
     exact absurd hp (no_index_of_lt_two_mul hc p)
   exact (complexify_eq_bot_iff (coniveauLevel X k c)).mp hbot
 
+
+/-! ### The level at `c = 0` is the greatest rational sub-Hodge structure -/
+
+/-- **At `c = 0` the filtration level is the greatest rational sub-Hodge structure.**
+
+`HasHodgeConiveau X k 0` is definitionally `IsHodgeSubstructure` (`hasHodgeConiveau_zero_iff`), so
+maximality of the level at `c = 0` says exactly that every sub-Hodge structure of `H^k` sits inside
+`coniveauLevel X k 0`.
+
+Note what this does NOT give, and why it matters: it does not say the level is `⊤`.  Being the
+greatest sub-Hodge structure is compatible with the ambient cohomology having components outside
+every sub-Hodge structure; that would violate the full Hodge decomposition.  See the module
+docstring above for why `coniveauLevel X k 0 = ⊤` is not derivable here. -/
+theorem isHodgeSubstructure_le_coniveauLevel_zero {N d : ℕ} (X : SmoothProjectiveVariety N d)
+    (k : ℕ) {H : Submodule ℚ (BettiQ X.topCat k)} (h : IsHodgeSubstructure X k H) :
+    H ≤ coniveauLevel X k 0 := by
+  refine le_coniveauLevel X k 0 ?_
+  exact (hasHodgeConiveau_zero_iff X k H).mpr h
+
+/-- The level at `c = 0` is itself a sub-Hodge structure. -/
+theorem isHodgeSubstructure_coniveauLevel_zero {N d : ℕ} (X : SmoothProjectiveVariety N d)
+    (k : ℕ) : IsHodgeSubstructure X k (coniveauLevel X k 0) :=
+  (hasHodgeConiveau_zero_iff X k (coniveauLevel X k 0)).mp
+    (coniveauLevel_isAdmissible X k 0)
+
+/-- **There is a greatest rational sub-Hodge structure of `H^k`.**  It is the `c = 0` level: a
+sub-Hodge structure (by the previous theorem) that contains every other one.
+
+This is the `c = 0` case of `exists_maximal_hasHodgeConiveau`, made explicit because it names a
+canonical object readers of the theory already care about. -/
+theorem exists_greatest_subHodgeStructure {N d : ℕ} (X : SmoothProjectiveVariety N d) (k : ℕ) :
+    ∃ Hmax : Submodule ℚ (BettiQ X.topCat k),
+      IsHodgeSubstructure X k Hmax ∧
+        ∀ H : Submodule ℚ (BettiQ X.topCat k), IsHodgeSubstructure X k H → H ≤ Hmax :=
+  ⟨coniveauLevel X k 0, isHodgeSubstructure_coniveauLevel_zero X k,
+    fun _ h => isHodgeSubstructure_le_coniveauLevel_zero X k h⟩
+
 end HodgeStatement

@@ -532,6 +532,14 @@ theorem clayHodgeFaithful_mem_level_of_hodgeClass {N d : Nat} (X : SmoothProject
   mem_coniveauLevel_of_mem_hodgeComponent X p α hα
 
 
+/-- **There is a greatest rational sub-Hodge structure of `H^k`.**  `c = 0` in the coniveau
+filtration: `HasHodgeConiveau X k 0` is exactly `IsHodgeSubstructure`, so maximality at level zero
+names a canonical object rather than just a predicate. -/
+theorem clayHodgeFaithful_greatest_subHodge {N d : Nat} (X : SmoothProjectiveVariety N d) (k : Nat) :
+    ∃ Hmax : Submodule Rat (BettiQ X.topCat k),
+      IsHodgeSubstructure X k Hmax ∧
+        ∀ H : Submodule Rat (BettiQ X.topCat k), IsHodgeSubstructure X k H → H ≤ Hmax :=
+  exists_greatest_subHodgeStructure X k
 theorem clayHodgeFaithful_coniveauLevel_antitone {N d : Nat} (X : SmoothProjectiveVariety N d)
     (k : Nat) {c c' : Nat} (hcc : c ≤ c') :
     coniveauLevel X k c' ≤ coniveauLevel X k c :=

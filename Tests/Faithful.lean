@@ -241,4 +241,11 @@ example {N d : ℕ} (X : SmoothProjectiveVariety N d) {k c : ℕ} (hc : k < c)
      (hα : bettiToComplex X.topCat (2 * p : ℕ) α ∈ hodgeComponent X (2 * p) p p) :
      α ∈ coniveauLevel X (2 * p) p :=
    clayHodgeFaithful_mem_level_of_hodgeClass X p α hα
+
+ /-- There is a greatest rational sub-Hodge structure of H^k (the c = 0 level). -/
+ example {N d : ℕ} (X : SmoothProjectiveVariety N d) (k : ℕ) :
+     ∃ Hmax : Submodule ℚ (BettiQ X.topCat k),
+       IsHodgeSubstructure X k Hmax ∧
+         ∀ H : Submodule ℚ (BettiQ X.topCat k), IsHodgeSubstructure X k H → H ≤ Hmax :=
+   clayHodgeFaithful_greatest_subHodge X k
  end Tests.Faithful
