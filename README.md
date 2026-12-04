@@ -80,18 +80,23 @@ Three gaps, named precisely rather than papered over:
 
 ## Verification
 
+**State as of this commit: the source has NOT been compiled against Mathlib v4.36.** No cache
+exists for the pinned revision (`fc4f59e`); `cache.mathlib.org` returns 404 for it, so Mathlib is
+being built from source locally (about 18k jobs). Until that finishes, only the static checks have
+actually run:
+
 ```
-lake build                      0 errors, 0 sorry
-#print axioms on 9 key theorems  ⊆ {propext, Classical.choice, Quot.sound}
-python3 scripts/audit.py        exit 0
+python3 scripts/audit.py          exit 0   (8 checks, 2 SKIPPED: library not built)
+python3 scripts/mutation_test.py  exit 0   (10 mutations, 9 fired, 1 SKIPPED)
 ```
 
-`scripts/audit.py` is a **state** check, not a build wrapper: it counts modules, lines, theorems,
-and unresolved gaps, resolves every identifier cited in the prose against the actual declarations,
-and checks three load-bearing claims about this repository's own history. It exits non-zero on any
-mismatch. It was written after a run in which it printed `PASS` while resolving 0 of 25 names —
-the assertion tested `len(errors) == 0` on a list that was never filled. Every check in it now has
-a demonstrated failing case.
+The audit prints `state audit: OK, but 2 check(s) SKIPPED` rather than a bare `OK` when the library
+is absent: a run that did not exercise every check verified less than a full run and must not look
+identical to one. The two skipped checks are the ones that invoke Lean.
+
+This section will be replaced with real build output and the `#print axioms` audit once the build
+completes. It is written this way deliberately -- a README asserting `0 errors` before anything
+compiled is exactly the failure mode this repository's audit exists to prevent.
 
 ## Build
 

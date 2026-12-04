@@ -84,6 +84,20 @@ def _(t):
     edit(p, lambda s: s.replace("theorem bettiToComplex_injective", "theorem bettiToComplex_inj_renamed"))
 
 
+@mutation("declare an axiom", "no escape hatches (axiom/unsafe/admit/native_decide)")
+def _(t):
+    edit(os.path.join(t, "HodgeStatement", "SpanSingleton.lean"),
+         lambda s: s.replace("end HodgeStatement",
+                             "axiom injected_axiom : (1 : Nat) = 2\n\nend HodgeStatement"))
+
+
+@mutation("use admit", "no escape hatches (axiom/unsafe/admit/native_decide)")
+def _(t):
+    edit(os.path.join(t, "HodgeStatement", "EmptyComplement.lean"),
+         lambda s: s.replace("end HodgeStatement",
+                             "theorem injected_admit : (1 : Nat) = 2 := by admit\n\nend HodgeStatement"))
+
+
 @mutation("make the negative probe compile", "negative-control probe fails as intended", needs_build=True)
 def _(t):
     p = os.path.join(t, "Probes", "Negative.lean")

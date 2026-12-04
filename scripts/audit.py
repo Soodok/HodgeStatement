@@ -160,6 +160,35 @@ unresolved = sorted(c for c in cited if c not in known)
 check("prose-cited names resolve (decls or modules)", not unresolved,
       ("MISSING: " + ", ".join(unresolved[:8])) if unresolved else "checked=%d" % len(cited))
 
+# ------------------------------------------------------------------------------------------ #
+# 4b. No escape hatches
+#
+# "Zero sorry" is not the same as "no unsoundness": an `axiom` or `unsafe` block would make the
+# library compile while proving nothing.  Neither appears here, and that is asserted rather than
+# assumed.  `native_decide` is listed because it trusts the compiler; `maxHeartbeats` bumps are
+# listed because a proof that needs one is usually a sign the statement should change instead.
+# ------------------------------------------------------------------------------------------ #
+ESCAPES = {
+    "axiom declaration": r"^axiom\s+",
+    "admit": r"\badmit\b",
+    "native_decide": r"\bnative_decide\b",
+    "unsafe declaration": r"^unsafe\s",
+    "partial def": r"^partial\s",
+    "sorryAx": r"\bsorryAx\b",
+    "maxHeartbeats bump": r"maxHeartbeats\s+\(?[0-9]+",
+}
+esc = []
+for name in lean_files:
+    raw = read(os.path.join(LIB, name + ".lean"))
+    body = strip_comments(raw)
+    for label, pat in ESCAPES.items():
+        for m in re.finditer(pat, body, re.M):
+            line = body[: m.start()].count(chr(10)) + 1
+            esc.append("%s:%d(%s)" % (name, line, label))
+check("no escape hatches (axiom/unsafe/admit/native_decide)", not esc,
+      "; ".join(esc[:4]) if esc else "%d patterns scanned" % len(ESCAPES))
+
+
 probe = os.path.join(ROOT, "Probes", "Negative.lean")
 built = os.path.isdir(os.path.join(ROOT, ".lake", "build", "lib", "lean"))
 if not built:
