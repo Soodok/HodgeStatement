@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   build:
@@ -11,40 +12,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Get Mathlib cache
+      - name: Install Lean
         uses: leanprover/lean-action@v1
         with:
           build: false
           test: false
+
+      - name: Fetch Mathlib cache
+        run: lake exe cache get
 
       - name: Build
         run: lake build
 
       - name: Axiom audit
         run: |
-          cat > Audit.lean <<'EOF'
-          import HodgeStatement.Faithful
-          open HodgeStatement HodgeStatement.Faithful
-          #print axioms clayHodgeFaithful_of_grothendieck
-          #print axioms hasHodgeConiveau_two_mul_iff
-          #print axioms bettiToComplex_injective
-          #print axioms complexify_eq_bot_iff
-          #print axioms generalizedHodgeConjecture_of_lt_unconditional
-          #print axioms hodgeConjecture_holds_for_cycleClasses
-          #print axioms smoothProjectiveVariety_zero_zero_inhabited
-          #print axioms ordinaryHodgeConjecture_iff_coniveauForm
-          #print axioms complexify_bot
-          EOF
-          lake env lean Audit.lean
-          # Every axiom must be one of the three standard ones. No sorryAx, no custom axiom.
-          lake env lean Audit.lean | grep -q sorryAx && exit 1 || true
+          lake env lean AxiomAudit.lean > axioms.txt
+          cat axioms.txt
+          python3 scripts/axiom_audit.py axioms.txt
 
-      - name: State audit
+      - name: State audit (includes the two Lean probes)
         run: python3 scripts/audit.py
 
-      - name: No sorry
-        run: |
-          if grep -rnE "\bsorry\b" HodgeStatement/ | grep -v "^.*--" ; then
-            echo "found sorry"
-            exit 1
-          fi
+      - name: Mutation test of the state audit
+        run: python3 scripts/mutation_test.py --with-build
