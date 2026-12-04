@@ -18,7 +18,7 @@ addition is listed in [`ADDITIONS.md`](ADDITIONS.md).
 | `HodgeStatement.BettiCohomology` | derived sheaf cohomology, hypercohomology, excision/restriction, conjugation, Hodge filtration |
 | `HodgeStatement.Statement` | `GeneralizedHodgeConjecture`, `OrdinaryHodgeConjecture` |
 | `HodgeStatement.SanityChecks` | non-vacuity: filtration decreasing and starting at `⊤`, `ℂℙ^0` has dimension 0 |
-| `HodgeStatement.` *(27 more)* | the structure theorems below |
+| `HodgeStatement.` *(28 more)* | the structure theorems below |
 | `HodgeStatement.Faithful` | the production entry point |
 
 The first five are upstream. The rest are ours.
@@ -26,7 +26,7 @@ The first five are upstream. The rest are ours.
 ## What the additions establish
 
 The upstream statement is faithful but says nothing about the **structure** of the objects in it.
-The 28 extra modules prove that the definitions behave as the textbook says they should — which is
+The 29 extra modules prove that the definitions behave as the textbook says they should — which is
 what makes the statement checkable by a reader rather than merely well-typed:
 
 **The Hodge side meets the textbook condition.**
@@ -99,6 +99,20 @@ that without the substructure hypothesis the conjugated intersection would be `H
 rather than `H_ℂ ⊓ H^{q,p}`. It is not — `H_ℂ^c = H_ℂ` always — and
 `conjSubmodule_complexify_inf_hodgeComponent'` now proves the intersection swaps with no
 hypothesis. The false claim is recorded in the docstring rather than deleted.
+**The ordinary conjecture has a single-witness strengthening, and it is one-directional.** As stated,
+each Hodge class `α ∈ H^{2p}(X, ℚ)` gets its own closed `Z_α`; the level form asks for one `Z` serving
+every class at that index, i.e. `HasGeometricConiveau X (2p) p (coniveauLevel X (2p) p)`.
+`ordinaryHodgeConjecture_of_levelForm` proves the strengthening implies the original: every Hodge
+class lies in the level (`hasHodgeConiveau_span_singleton_iff_component` gives the line's coniveau, and
+`le_coniveauLevel` puts it inside), so the level's witness serves all of them.
+
+**The converse is not derivable here, and that is the point of recording it.** It would need geometric
+coniveau closed under suprema over subspaces with *different* witness sets; `ConiveauAsymmetry` proves
+that only for a COMMON witness and says why: two kernels with different `Z` may meet in something too
+small. So unlike the generalized conjecture — where the level form IS equivalent, because down-closure
+suffices — the ordinary level form is a genuine strengthening. Not proved: that it is *strictly*
+stronger, which would need a variety with two distinct Hodge summands.
+
 **The conjecture has a level form, and it is equivalent.** `generalizedHodgeConjecture_iff_levelForm`:
 the statement `∀ H admissible, conclusion H` over an unidentified set of subspaces is equivalent to
 `∀ k c, conclusion (coniveauLevel X k c)`, i.e. to checking one canonical object per `(k, c)`. The

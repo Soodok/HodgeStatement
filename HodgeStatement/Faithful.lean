@@ -25,6 +25,7 @@ import HodgeStatement.ConiveauTwoMul
 import HodgeStatement.ConiveauClosure
 import HodgeStatement.ConiveauFiltration
 import HodgeStatement.LevelForm
+import HodgeStatement.OrdinaryLevelForm
 import HodgeStatement.HodgeComponentSwap
 import HodgeStatement.HodgeDecompositionConj
 import HodgeStatement.OrdinarySingleClass
@@ -512,6 +513,24 @@ where the content is, and it rests on `hasGeometricConiveau_of_le` -- not on any
 theorem clayHodgeFaithful_levelForm_iff :
     grothendieckHodgeFaithful ↔ clayHodgeFaithful_levelForm :=
   generalizedHodgeConjecture_iff_levelForm
+
+/-- **One witness set for all Hodge classes at the ordinary index.**  The level form is stronger than
+the conjecture as stated (each class gets its own closed `Z` there), and it implies it. -/
+def clayHodgeFaithful_ordinaryLevelForm : Prop :=
+  ordinaryHodgeConjectureLevelForm
+
+/-- The single-witness form gives back the ordinary conjecture. -/
+theorem clayHodgeFaithful_ordinary_of_levelForm
+    (h : clayHodgeFaithful_ordinaryLevelForm) : clayHodgeFaithful :=
+  ordinaryHodgeConjecture_of_levelForm h
+
+/-- Every Hodge class at the ordinary index lies in the corresponding coniveau level. -/
+theorem clayHodgeFaithful_mem_level_of_hodgeClass {N d : Nat} (X : SmoothProjectiveVariety N d)
+    (p : Nat) (α : BettiQ X.topCat (2 * p : Nat))
+    (hα : bettiToComplex X.topCat (2 * p : Nat) α ∈ hodgeComponent X (2 * p) p p) :
+    α ∈ coniveauLevel X (2 * p) p :=
+  mem_coniveauLevel_of_mem_hodgeComponent X p α hα
+
 
 theorem clayHodgeFaithful_coniveauLevel_antitone {N d : Nat} (X : SmoothProjectiveVariety N d)
     (k : Nat) {c c' : Nat} (hcc : c ≤ c') :

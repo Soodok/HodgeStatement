@@ -230,4 +230,15 @@ example {N d : ℕ} (X : SmoothProjectiveVariety N d) {k c : ℕ} (hc : k < c)
  /-- And the equivalence is the one proved in LevelForm, not a re-statement. -/
  example : GeneralizedHodgeConjecture ↔ generalizedHodgeConjectureLevelForm :=
    generalizedHodgeConjecture_iff_levelForm
+
+ /-- The single-witness form of the ordinary conjecture implies it as stated. -/
+ example (h : clayHodgeFaithful_ordinaryLevelForm) : clayHodgeFaithful :=
+   clayHodgeFaithful_ordinary_of_levelForm h
+
+ /-- Every Hodge class at the ordinary index lies in its coniveau level. -/
+ example {N d : ℕ} (X : SmoothProjectiveVariety N d) (p : ℕ)
+     (α : BettiQ X.topCat (2 * p : ℕ))
+     (hα : bettiToComplex X.topCat (2 * p : ℕ) α ∈ hodgeComponent X (2 * p) p p) :
+     α ∈ coniveauLevel X (2 * p) p :=
+   clayHodgeFaithful_mem_level_of_hodgeClass X p α hα
  end Tests.Faithful
