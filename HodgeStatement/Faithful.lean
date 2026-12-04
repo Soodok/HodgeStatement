@@ -487,9 +487,26 @@ theorem clayHodgeFaithful_complexify_conj {N d : Nat} (X : SmoothProjectiveVarie
     conjSubmodule (complexify H) = complexify H :=
   conjSubmodule_complexify H
 
+/-- **Every coniveau level exists.**  At each codimension `c` there is a greatest subspace of Hodge
+coniveau `≥ c`.  Grothendieck's coniveau filtration is built from these levels; without a greatest
+element per level there is no filtration to speak of. -/
+theorem clayHodgeFaithful_coniveau_level_exists {N d : Nat} (X : SmoothProjectiveVariety N d)
+    (k c : Nat) :
+    ∃ Hmax : Submodule Rat (BettiQ X.topCat k),
+      HasHodgeConiveau X k c Hmax ∧
+        ∀ H : Submodule Rat (BettiQ X.topCat k), HasHodgeConiveau X k c H → H ≤ Hmax :=
+  exists_maximal_hasHodgeConiveau X k c
+
+/-- The coniveau condition is closed under suprema of any size, not only binary joins. -/
+theorem clayHodgeFaithful_coniveau_iSup {N d : Nat} (X : SmoothProjectiveVariety N d)
+    {k c : Nat} {ι : Type*} {H : ι → Submodule Rat (BettiQ X.topCat k)}
+    (hH : ∀ i, HasHodgeConiveau X k c (H i)) :
+    HasHodgeConiveau X k c (⨆ i, H i) :=
+  hasHodgeConiveau_iSup X hH
+
 /-- **Complexification commutes with suprema of any size**, not just binary joins.  This is what
 makes the family of subspaces of Hodge coniveau `≥ c` closed under arbitrary suprema, and hence
-what a coniveau *filtration* (a greatest element per level) would need. -/
+what the coniveau levels above rest on. -/
 theorem clayHodgeFaithful_complexify_iSup {N d : Nat} (X : SmoothProjectiveVariety N d) (k : Nat)
     {ι : Type*} (H : ι → Submodule Rat (BettiQ X.topCat k)) :
     complexify (⨆ i, H i) = ⨆ i, complexify (H i) :=

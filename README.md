@@ -99,6 +99,16 @@ that without the substructure hypothesis the conjugated intersection would be `H
 rather than `H_ℂ ⊓ H^{q,p}`. It is not — `H_ℂ^c = H_ℂ` always — and
 `conjSubmodule_complexify_inf_hodgeComponent'` now proves the intersection swaps with no
 hypothesis. The false claim is recorded in the docstring rather than deleted.
+**Every coniveau level exists.** `exists_maximal_hasHodgeConiveau`: for each `(k, c)` there is a
+greatest subspace of Hodge coniveau `≥ c`, i.e. one admissible `Hmax` containing every admissible
+`H`. Grothendieck's coniveau filtration is built from these levels; a repository that can only say
+"`H` has coniveau `≥ c`" without exhibiting the greatest such `H` has no filtration to speak of,
+only a predicate. The proof is `hasHodgeConiveau_iSup` (the family form of `hasHodgeConiveau_sup`:
+the condition is closed under suprema of *any* size) applied to the set of all admissible subspaces,
+which is nonempty because `⊥` is always admissible. Note what is and is not claimed: the levels exist
+as subspaces, ordered by inclusion; nothing here proves they are *distinct* for different `c`, and
+nothing computes them for a specific variety.
+
 **Complexification commutes with suprema of any size.** `complexify_iSup`. `ConiveauLattice` gives
 the binary case; the general case is genuinely different, because `Submodule.coe_sup` (the coercion of
 a binary join is the pointwise *sum*) has no arbitrary-family analogue -- what one gets instead is

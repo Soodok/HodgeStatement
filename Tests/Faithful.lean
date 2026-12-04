@@ -191,4 +191,18 @@ example {N d : ℕ} (X : SmoothProjectiveVariety N d) {k c : ℕ} (hc : k < c)
      (S : Set (Submodule ℚ (BettiQ X.topCat k))) :
      complexify (sSup S) = ⨆ (P : S), complexify (P : Submodule ℚ (BettiQ X.topCat k)) :=
    clayHodgeFaithful_complexify_sSup X k S
+
+ /-- Every coniveau level exists: a greatest subspace of Hodge coniveau ≥ c. -/
+ example {N d : ℕ} (X : SmoothProjectiveVariety N d) (k c : ℕ) :
+     ∃ Hmax : Submodule ℚ (BettiQ X.topCat k),
+       HasHodgeConiveau X k c Hmax ∧
+         ∀ H : Submodule ℚ (BettiQ X.topCat k), HasHodgeConiveau X k c H → H ≤ Hmax :=
+   clayHodgeFaithful_coniveau_level_exists X k c
+
+ /-- And the condition is closed under suprema of any size. -/
+ example {N d : ℕ} (X : SmoothProjectiveVariety N d) {k c : ℕ} {ι : Type*}
+     {H : ι → Submodule ℚ (BettiQ X.topCat k)}
+     (hH : ∀ i, HasHodgeConiveau X k c (H i)) :
+     HasHodgeConiveau X k c (⨆ i, H i) :=
+   clayHodgeFaithful_coniveau_iSup X hH
  end Tests.Faithful

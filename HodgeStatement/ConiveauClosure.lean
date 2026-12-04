@@ -100,4 +100,56 @@ theorem complexify_sSup {N d : ℕ} (X : SmoothProjectiveVariety N d) (k : ℕ)
   rw [sSup_eq_iSup']
   exact complexify_iSup (H := fun (P : S) => (P : Submodule ℚ (BettiQ X.topCat k)))
 
+
+/-! ### Recent development. The coniveau levels exist -/
+
+/-- **The Hodge-coniveau condition is closed under suprema of any size.**
+
+The family version of `hasHodgeConiveau_sup`.  Grothendieck's coniveau filtration, indexed by
+codimension `c`, wants at each level the *greatest* subspace of coniveau `≥ c`; that greatest
+element is the supremum of all admissible ones, so closure under arbitrary suprema is precisely what
+makes the level exist. -/
+theorem hasHodgeConiveau_iSup {N d : ℕ} (X : SmoothProjectiveVariety N d) {k c : ℕ}
+    {ι : Type*} {H : ι → Submodule ℚ (BettiQ X.topCat k)}
+    (hH : ∀ i, HasHodgeConiveau X k c (H i)) :
+    HasHodgeConiveau X k c (⨆ i, H i) := by
+  have hW : ∀ i, complexify (H i) ≤ complexify (⨆ j, H j) := fun i => by
+    rw [complexify_iSup X k H]
+    exact le_iSup (fun j => complexify (H j)) i
+  rw [HasHodgeConiveau]
+  refine le_antisymm ?_ ?_
+  · conv_lhs => rw [complexify_iSup X k H]
+    refine iSup_le fun i => ?_
+    calc complexify (H i)
+        = ⨆ (p : Fin (k + 1)) (_ : c ≤ p.1 ∧ c ≤ k - p.1),
+            complexify (H i) ⊓ hodgeComponent X k p.1 (k - p.1) := hH i
+      _ ≤ ⨆ (p : Fin (k + 1)) (_ : c ≤ p.1 ∧ c ≤ k - p.1),
+            complexify (⨆ j, H j) ⊓ hodgeComponent X k p.1 (k - p.1) := by
+          refine iSup₂_le fun p _ => ?_
+          exact le_iSup₂_of_le p ‹c ≤ p.1 ∧ c ≤ k - p.1› (inf_le_inf_right _ (hW i))
+  · refine iSup_le fun p => iSup_le fun _ => inf_le_left
+
+/-- **The `c`-th coniveau level exists.**  There is a subspace of Hodge coniveau `≥ c` that is
+greater than every other one -- the supremum of all admissible subspaces, which is admissible by
+`hasHodgeConiveau_iSup` and which contains each admissible `H` by construction. -/
+theorem exists_maximal_hasHodgeConiveau {N d : ℕ} (X : SmoothProjectiveVariety N d) (k c : ℕ) :
+    ∃ Hmax : Submodule ℚ (BettiQ X.topCat k),
+      HasHodgeConiveau X k c Hmax ∧
+        ∀ H : Submodule ℚ (BettiQ X.topCat k), HasHodgeConiveau X k c H → H ≤ Hmax := by
+  classical
+  let S : Set (Submodule ℚ (BettiQ X.topCat k)) := {H | HasHodgeConiveau X k c H}
+  have hne : S.Nonempty := ⟨⊥, hasHodgeConiveau_zero X k c⟩
+  refine ⟨sSup S, ?_, ?_⟩
+  · have hconiv : HasHodgeConiveau X k c
+        (⨆ (P : S), (P : Submodule ℚ (BettiQ X.topCat k))) := by
+      refine hasHodgeConiveau_iSup X
+        (H := fun P : S => (P : Submodule ℚ (BettiQ X.topCat k))) ?_
+      intro P
+      exact P.2
+    convert hconiv using 2
+    rw [sSup_eq_iSup']
+  · intro H hH
+    rw [sSup_eq_iSup']
+    exact le_iSup (fun (P : S) => (P : Submodule ℚ (BettiQ X.topCat k))) ⟨H, hH⟩
+
 end HodgeStatement
