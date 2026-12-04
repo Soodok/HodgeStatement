@@ -18,7 +18,7 @@ addition is listed in [`ADDITIONS.md`](ADDITIONS.md).
 | `HodgeStatement.BettiCohomology` | derived sheaf cohomology, hypercohomology, excision/restriction, conjugation, Hodge filtration |
 | `HodgeStatement.Statement` | `GeneralizedHodgeConjecture`, `OrdinaryHodgeConjecture` |
 | `HodgeStatement.SanityChecks` | non-vacuity: filtration decreasing and starting at `⊤`, `ℂℙ^0` has dimension 0 |
-| `HodgeStatement.` *(20 more)* | the structure theorems below |
+| `HodgeStatement.` *(21 more)* | the structure theorems below |
 | `HodgeStatement.Faithful` | the production entry point |
 
 The first five are upstream. The rest are ours.
@@ -26,7 +26,7 @@ The first five are upstream. The rest are ours.
 ## What the additions establish
 
 The upstream statement is faithful but says nothing about the **structure** of the objects in it.
-The 21 extra modules prove that the definitions behave as the textbook says they should — which is
+The 22 extra modules prove that the definitions behave as the textbook says they should — which is
 what makes the statement checkable by a reader rather than merely well-typed:
 
 **The Hodge side meets the textbook condition.**
@@ -69,6 +69,12 @@ be made on the strength of those two properties.
 
 **The domain is inhabited.** `smoothProjectiveVariety_zero_zero_inhabited`, `generalizedHodgeConjecture_domain_inhabited`.
 A statement quantified over an empty domain is true for free; this rules that out for `ℂℙ^0`.
+
+**The Hodge components come in conjugate pairs.** `hodgeComponent_swap`: `H^{p,q} = \overline{H^{q,p}}`,
+and `mem_hodgeComponent_swap_iff` in membership form. The definitions were in the upstream port;
+their symmetry was not, and it is what makes the two index orderings of one Hodge piece the same
+object rather than a convention. The proof consumes injectivity of conjugation through
+`conjSubmodule_map_inf`, where `Submodule.map_inf` applies only because `bettiConj` is an equiv.
 
 **The filtration actually terminates.** `hodgeComponent_eq_bot_of_gt` and friends: `H^{p,q} = ⊥`
 for `p > d`.

@@ -91,4 +91,15 @@ example {N d : ℕ} (X : SmoothProjectiveVariety N d) {k c : ℕ} (hc : k < c)
  example {k c : ℕ} (hc : 2 * c ≤ k) : ∃ p : Fin (k + 1), c ≤ p.1 ∧ c ≤ k - p.1 :=
    exists_index_of_two_mul_le hc
 
-end Tests.Faithful
+ /-- The Hodge components come in conjugate pairs: `H^{p,q} = conjSubmodule H^{q,p}`. -/
+ example {N d : ℕ} (X : SmoothProjectiveVariety N d) (k p q : ℕ) :
+     hodgeComponent X k p q = conjSubmodule (hodgeComponent X k q p) :=
+   clayHodgeFaithful_component_swap X k p q
+
+ /-- Membership form of the swap. -/
+ example {N d : ℕ} (X : SmoothProjectiveVariety N d) (k p q : ℕ)
+     (x : BettiC X.topCat (k : ℤ)) :
+     x ∈ hodgeComponent X k p q ↔ bettiConj X.topCat (k : ℤ) x ∈ hodgeComponent X k q p :=
+   clayHodgeFaithful_mem_component_swap X k p q x
+
+ end Tests.Faithful

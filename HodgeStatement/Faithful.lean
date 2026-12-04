@@ -22,6 +22,7 @@ import HodgeStatement.ConiveauMeet
 import HodgeStatement.HodgeComponentVanishing
 import HodgeStatement.ConiveauUnconditional
 import HodgeStatement.ConiveauTwoMul
+import HodgeStatement.HodgeComponentSwap
 import HodgeStatement.OrdinarySingleClass
 import HodgeStatement.DomainInhabited
 
@@ -384,6 +385,20 @@ theorem clayHodgeFaithful_out_of_degree {N d : Nat} (X : SmoothProjectiveVariety
     (hc : k < c) (H : Submodule Rat (BettiQ X.topCat k))
     (h : HasHodgeConiveau X k c H) : HasGeometricConiveau X k c H := 
   generalizedHodgeConjecture_of_lt_unconditional X hc H h
+
+/-- **`H^{p,q}` is the complex conjugate of `H^{q,p}`.**  The Hodge components come in conjugate
+pairs, so the two descriptions `(p,q)` and `(q,p)` of one piece are provably the same object, not
+merely related by intent. -/
+theorem clayHodgeFaithful_component_swap {N d : Nat} (X : SmoothProjectiveVariety N d)
+    (k p q : Nat) :
+    hodgeComponent X k p q = conjSubmodule (hodgeComponent X k q p) :=
+  hodgeComponent_swap X k p q
+
+/-- Membership form: `x` lies in `H^{p,q}` iff its conjugate lies in `H^{q,p}`. -/
+theorem clayHodgeFaithful_mem_component_swap {N d : Nat} (X : SmoothProjectiveVariety N d)
+    (k p q : Nat) (x : BettiC X.topCat (k : ℤ)) :
+    x ∈ hodgeComponent X k p q ↔ bettiConj X.topCat (k : ℤ) x ∈ hodgeComponent X k q p :=
+  mem_hodgeComponent_swap_iff X k p q x
 
 /-- **The range is `k < 2c`, not `k < c`.**  Both constraints `c ≤ p` and `c ≤ k - p` force
 `2 * c ≤ k`, so the hypothesis already collapses to `complexify H = ⊥` there -- and the bound is
