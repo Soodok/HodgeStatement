@@ -196,3 +196,43 @@ state audit 10 checks / 0 failures / 0 skipped / 308 declarations / 27 modules�
    没有现成路径。这是最接近可攻的一条。
 2. `bettiQ_nontrivial_obligation`：无人算过具体簇的 H^k，非空真只能结构性论证。
 3. 几何 Gysin 类：需 cup-product、proper pushforward、Betti 上同调的 cycle-class 构造。
+
+## 2026-12-04 21:10 -- 本轮新增结构结果（全部已上云）
+
+### 新提交
+
+- 0729387 fix: 纠正 EmptyComplement 里一个错误理由
+- 459c77d feat: Hodge 分解族在共轭下不变（HodgeDecompositionConj）
+- 363511e feat: 普通猜想恰好落在度数界边界上
+- 37456d6 feat: 子 Hodge 结构内 (p,q)/(q,p) 两片互为共轭
+
+### 结果与意义
+
+1. conjSubmodule_hodgePart：`⨆ p, H_ℂ ⊓ H^{p,k-p}` 在共轭下不变。**不是逐点固定**，
+   conjSubmodule_hodgeSummand 证明第 p 片被送到第 k-p 片，靠 Fin.rev 重索引。
+   推论：每个有理 sub-Hodge 结构的复化是共轭不变的。
+2. conjSubmodule_complexify_inf_hodgeComponent：子结构内两片互为共轭。假设承重——
+   没有 IsHodgeSubstructure 时左边共轭成 H_ℂ^c ⊓ H^{q,p} 而非 H_ℂ ⊓ H^{q,p}。
+3. ordinary_index_is_at_the_bound / ordinary_coniveau_index_admissible：普通猜想在
+   k = 2p, c = p，即 2c = k 恰好在边界上。这是它不被度数界判为空真的原因，
+   且是算术巧合而非假设，所以机器检查而非叙述。
+
+### 本轮自己的错误（都是被工具抓到的，不是靠读 diff）
+
+1. 又一次把 docstring 插进另一个 docstring（锚点字符串在注释里也出现），Lean 报
+   unexpected token. 这是同一模式的第三次。已改为按行号定位后整体搬移。
+2. Equiv.iSup_comp 直接改写失败：目标左侧是 iSup (f ∘ Fin.rev)，而引理匹配
+   iSup (fun x => g (e x))。改用 le_antisymm + 两侧 iSup_le。已记入模块 docstring。
+3. README 引用 iSup_le / le_antisymm 这两个 Mathlib 引理名，audit 的 prose 解析报错。
+   已加入白名单（描述「怎么证的」时引用的 Mathlib 引理，不是本仓库声明）。
+4. 读 EmptyComplement 时发现我自己早先写的理由是**错的**：yoneda.obj ⊥ 在 ⊥ 处有恒等
+   截面，所以「空开集上的自由层没有生成元」不成立。已改写为实际成立的陈述。
+
+### 当前状态
+
+lake build 6954 jobs exit 0；Tests exit 0；audit 10/0/0（320 declarations / 28 modules）；
+mutation 10 fired 0 missed；云端 CI 459c77d / 363511e / 37456d6 全 success。
+远端 head = 37456d6。
+
+三条缺口仍开且性质未变：restriction_from_empty_is_zero（需空覆盖层化极限，
+freeZ X ⊥ 是零对象）、bettiQ_nontrivial（无人算具体簇 H^k）、几何 Gysin 类。
