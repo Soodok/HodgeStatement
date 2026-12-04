@@ -133,3 +133,66 @@ scripts/mutation_test.py --with-build   10 mutations, 10 fired, 0 missed
 1. 提交并推送（这一步会触发 GitHub Actions，用云端 cache 全新构建，验证可复现性）。
 2. 建 release / 更新 README 徽章。
 3. 向 hodge-computer/statement 提 issue 或 PR，指向本仓库。
+
+## 2026-12-04 19:18 —— 恢复数学工作，三个新结果全部上云验证
+
+### 版本结论（先纠正一个我自己反复给错的判断）
+
+**4.36.0 就是最新稳定版**，不是「旧版」。实测：lean4 releases 里 4.36.0 是 prerelease=false 的最新一条
+（2026-11-16）；更新的 v4.37.0-rc1/rc2 都是 prerelease=true，且 `v4.37.0` 这个 stable tag 根本不存在
+（git ref 404）。mathlib4 同理。所以「先升级到最新版」这件事已经完成了。
+试过装 4.37.0-rc2 但失败：elan 从 releases.lean-lang.org 下载超时（实际转 github:443 连不上），
+gh release download 只拿到 47MB / 应 687MB，我主动清理了。判断：不值得为 RC 付 700MB + 全量重编。
+4.36 线在 11-19 有个更晚的提交 6c9a0a07（在 4.37-rc1 bump 之前），但该 pin 无 cache → 升它等于全量重编。
+结论：留在 fc4f59e（正是 v4.36.0 release tag 的 sha）。
+
+### 本轮三个真实数学结果（全部编译通过、公理审计通过、云端 CI 复现）
+
+**1. HodgeStatement/ConiveauTwoMul.lean —— 无条件范围从 k < c 扩到 k < 2c**
+关键洞察：`HasHodgeConiveau` 要求存在 p 同时满足 `c ≤ p` 与 `c ≤ k - p`，两条相加即 `2c ≤ k`。
+所以定义族在 k < 2c 就空，不必等到 k < c。6 条定理：two_mul_le_of_both / exists_index_of_two_mul_le
+（锐性：k=2c 时 p=c 可用）/ no_index_of_lt_two_mul / hasHodgeConiveau_eq_bot_of_lt_two_mul /
+generalizedHodgeConjecture_of_lt_two_mul_unconditional / generalizedHodgeConjecture_of_lt_two_mul_subsumes。
+后追加 2 条：two_mul_le_of_hasHodgeConiveau（nonzero 类必须有 2c ≤ k，即 Grothendieck 的 k/2 界）、
+hasHodgeConiveau_two_mul_le_or_bot。
+
+**2. HodgeStatement/HodgeComponentSwap.lean —— H^{p,q} = conjSubmodule H^{q,p}**
+仓库有 hodgeComponent 的定义但从未证明 p/q 交换对称。4 条：conjSubmodule_map_inf（唯一消费 bettiConj
+单射的地方，因为 Submodule.map 一般不分配于 ⊓）、hodgeComponent_swap、hodgeComponent_swap_swap、
+mem_hodgeComponent_swap_iff。
+证法：`rw [conjSubmodule_map_inf, conjSubmodule_conjSubmodule]` 后剩 `inf_comm`。
+`map_inf` 需要 Injective：`Submodule.map_inf _ (bettiConj X k).injective`。
+
+**3. 度数界**：nonzero H-coniveau-c 类不能在 k < 2c 出现（依赖 complexify_eq_bot_iff）。
+注意这个界**只在 Hodge 侧成立**，HasGeometricConiveau 没有对应约束（Z 可任意余维）。
+
+### 接线与验证
+
+Faithful.lean 新增导出：clayHodgeFaithful_out_of_range、clayHodgeFaithful_component_swap、
+clayHodgeFaithful_mem_component_swap、clayHodgeFaithful_degree_bound、clayHodgeFaithful_degree_bound_or_bot。
+Tests/Faithful.lean 新增 7 条 example。README 新增两段（2c 范围说明、conjugate pairs、degree bound）。
+
+最终实测：lake build 6952 jobs exit 0；Tests exit 0；axiom audit 9 条全标准公理；
+state audit 10 checks / 0 failures / 0 skipped / 308 declarations / 27 modules；mutation 10 fired / 0 missed。
+云端 CI：5421e51 与 af4f65a 两次都 success（含 b81975a 共三次）。
+远端 head = af4f65ac43dc77441d68b5fd8cf208c276d87899。
+
+### 本轮自己的 bug（新增 4 条）
+
+1. `.wire2.py` 补丁脚本本身被引号截断成语法错误，`python` 直接报 SyntaxError 但我当时看的是 build
+   输出（build 成功因为我没改到文件）→ 接了两次空操作还报「wire 完成」。后来加了一步「grep 导出名
+   计数」才发现是 0。**教训：改完文件必须验证改动确实落地，不能只看构建结果。**
+2. 度数界第一次插入落在 docstring 内部（锚点 `clayHodgeFaithful_out_of_range` 在注释里也出现），
+   Lean 报 `unexpected token /--`。改用行号定位 + 整体搬移。
+3. ConiveauTwoMul 里 ⨆ 又被写成 ⨆⨆（第二次踩同一个坑）→ `unexpected token '⨆'; expected ','`。
+4. 探针 PF.lean 两条 example 是我自己写错（c=0 时要求 H ≠ ⊥ 不成立；omega 没展开 2*3）。
+   定理本身没问题，是探针错。
+
+### 下一步可做的方向
+
+仍是三条我明确记录为「未供给」的缺口（都需要新建数学基础设施）：
+1. `restriction_from_empty_is_zero_obligation`：需 `freeZ X ⊥` 是零对象（空覆盖的层化极限）。
+   本轮探过：mathlib 无 `IsZero (presheafToSheaf ... yoneda.bot)`，且 `freeZMap (⊥≤⊤)` 的零性
+   没有现成路径。这是最接近可攻的一条。
+2. `bettiQ_nontrivial_obligation`：无人算过具体簇的 H^k，非空真只能结构性论证。
+3. 几何 Gysin 类：需 cup-product、proper pushforward、Betti 上同调的 cycle-class 构造。
