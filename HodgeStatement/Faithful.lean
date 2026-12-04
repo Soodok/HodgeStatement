@@ -23,6 +23,7 @@ import HodgeStatement.HodgeComponentVanishing
 import HodgeStatement.ConiveauUnconditional
 import HodgeStatement.ConiveauTwoMul
 import HodgeStatement.HodgeComponentSwap
+import HodgeStatement.HodgeDecompositionConj
 import HodgeStatement.OrdinarySingleClass
 import HodgeStatement.DomainInhabited
 
@@ -385,6 +386,21 @@ theorem clayHodgeFaithful_out_of_degree {N d : Nat} (X : SmoothProjectiveVariety
     (hc : k < c) (H : Submodule Rat (BettiQ X.topCat k))
     (h : HasHodgeConiveau X k c H) : HasGeometricConiveau X k c H := 
   generalizedHodgeConjecture_of_lt_unconditional X hc H h
+
+/-- **The Hodge decomposition family is conjugation-invariant.**  The sum of the `(p, k-p)`
+pieces is fixed by complex conjugation, even though the summands are permuted (`p ↦ k - p`).
+-/
+theorem clayHodgeFaithful_decomposition_conj {N d : Nat} (X : SmoothProjectiveVariety N d)
+    (k : Nat) (H : Submodule Rat (BettiQ X.topCat k)) :
+    conjSubmodule (hodgePart X k H) = hodgePart X k H :=
+  conjSubmodule_hodgePart X k H
+
+/-- Every rational sub-Hodge structure has conjugation-invariant complexification, which is what
+makes conjugation act on a Hodge decomposition without changing which pieces exist. -/
+theorem clayHodgeFaithful_substructure_conj {N d : Nat} (X : SmoothProjectiveVariety N d)
+    (k : Nat) {H : Submodule Rat (BettiQ X.topCat k)} (h : IsHodgeSubstructure X k H) :
+    conjSubmodule (complexify H) = complexify H :=
+  conjSubmodule_complexify_of_isHodgeSubstructure X k h
 
 /-- **`H^{p,q}` is the complex conjugate of `H^{q,p}`.**  The Hodge components come in conjugate
 pairs, so the two descriptions `(p,q)` and `(q,p)` of one piece are provably the same object, not

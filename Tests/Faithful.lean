@@ -114,4 +114,22 @@ example {N d : ℕ} (X : SmoothProjectiveVariety N d) {k c : ℕ} (hc : k < c)
      H = ⊥ ∨ 2 * c ≤ k :=
    clayHodgeFaithful_degree_bound_or_bot X h
 
+  /-- The whole Hodge decomposition family is invariant under conjugation. -/
+ example {N d : ℕ} (X : SmoothProjectiveVariety N d) (k : ℕ)
+     (H : Submodule ℚ (BettiQ X.topCat k)) :
+     conjSubmodule (hodgePart X k H) = hodgePart X k H :=
+   clayHodgeFaithful_decomposition_conj X k H
+
+ /-- Every sub-Hodge structure has conjugation-invariant complexification. -/
+ example {N d : ℕ} (X : SmoothProjectiveVariety N d) (k : ℕ)
+     {H : Submodule ℚ (BettiQ X.topCat k)} (h : IsHodgeSubstructure X k H) :
+     conjSubmodule (complexify H) = complexify H :=
+   clayHodgeFaithful_substructure_conj X k h
+
+ /-- The summands are NOT individually fixed -- they are permuted by `p ↦ k - p`. -/
+ example {N d : ℕ} (X : SmoothProjectiveVariety N d) (k : ℕ)
+     (H : Submodule ℚ (BettiQ X.topCat k)) (p : Fin (k + 1)) :
+     conjSubmodule (hodgeSummand X k H p) = hodgeSummand X k H (Fin.rev p) :=
+   conjSubmodule_hodgeSummand X k H p
+
  end Tests.Faithful

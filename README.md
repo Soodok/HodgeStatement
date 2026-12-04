@@ -18,7 +18,7 @@ addition is listed in [`ADDITIONS.md`](ADDITIONS.md).
 | `HodgeStatement.BettiCohomology` | derived sheaf cohomology, hypercohomology, excision/restriction, conjugation, Hodge filtration |
 | `HodgeStatement.Statement` | `GeneralizedHodgeConjecture`, `OrdinaryHodgeConjecture` |
 | `HodgeStatement.SanityChecks` | non-vacuity: filtration decreasing and starting at `⊤`, `ℂℙ^0` has dimension 0 |
-| `HodgeStatement.` *(21 more)* | the structure theorems below |
+| `HodgeStatement.` *(22 more)* | the structure theorems below |
 | `HodgeStatement.Faithful` | the production entry point |
 
 The first five are upstream. The rest are ours.
@@ -26,7 +26,7 @@ The first five are upstream. The rest are ours.
 ## What the additions establish
 
 The upstream statement is faithful but says nothing about the **structure** of the objects in it.
-The 22 extra modules prove that the definitions behave as the textbook says they should — which is
+The 23 extra modules prove that the definitions behave as the textbook says they should — which is
 what makes the statement checkable by a reader rather than merely well-typed:
 
 **The Hodge side meets the textbook condition.**
@@ -78,6 +78,14 @@ object rather than a convention. The proof consumes injectivity of conjugation t
 
 **The filtration actually terminates.** `hodgeComponent_eq_bot_of_gt` and friends: `H^{p,q} = ⊥`
 for `p > d`.
+
+**The whole decomposition family is conjugation-invariant.** `conjSubmodule_hodgePart`: the sum
+`⨆ p, H_ℂ ⊓ H^{p,k-p}` that `IsHodgeSubstructure` equates with `complexify H` is fixed by
+conjugation. This is *not* pointwise: `conjSubmodule_hodgeSummand` shows the `p`-th summand goes to
+the `(k-p)`-th one. So the invariance is a reindexing by `Fin.rev`, proved by `le_antisymm` with
+`iSup_le` on both sides rather than by a single reindex identity — the two failures that route
+cost are recorded in the module docstring. Consequence: every rational sub-Hodge structure has
+conjugation-invariant complexification (`conjSubmodule_complexify_of_isHodgeSubstructure`).
 
 **The degree bound.** `two_mul_le_of_hasHodgeConiveau`: a **nonzero** rational subspace of Hodge
 coniveau `≥ c` cannot occur in degree `k < 2c`. This is the shape constraint Grothendieck records
