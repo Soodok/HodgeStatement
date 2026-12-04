@@ -20,15 +20,23 @@ statement inside a subtype and the reduction was not free.
 ## What remains, exactly
 
 `restriction_from_empty_is_zero_obligation`: the restriction map out of `⊥ : Opens X` is zero.  This is
-the whole remaining gap, and it is not trivial: `bettiQRestrict` is
-`singleFunctor.map (freeZMap h) ≫ ·`, so the zero would have to come from `freeZ X ⊥` being a zero
-object.  Intuitively that is true -- the free abelian sheaf on the empty set has no generators, and the
-empty family covers `⊥`, forcing the sheaf value there to the terminal group -- but proving it needs the
-sheafification limit over the empty cover, which this port does not develop.
+the whole remaining gap: `bettiQRestrict` is `singleFunctor.map (freeZMap h) ≫ ·`, so the zero would
+have to come from `freeZ X ⊥` being a zero object.
 
-So: one lemma of real content (the reduction), and the gap stated in its sharpest form.
+**An earlier version of this file gave a wrong reason for believing it.**  It said the free abelian
+sheaf on the empty open has "no generators".  That is false at the presheaf level: `freeZ X ⊥` is
+`presheafToSheaf (yoneda.obj ⊥ ⋙ AddCommGrpCat.free)`, and `yoneda.obj ⊥` has a section over `⊥`
+itself -- `Hom(⊥, ⊥)` contains the identity.  So the generating presheaf is *not* empty; it has one
+generator living at the empty open.  Recording this correction matters because the wrong reason made
+the gap look like bookkeeping when it is not.
 
-**Not proved, not claimed:** that the obligation holds.
+What is actually true: `Hom(V, ⊥)` is inhabited only when `V ≤ ⊥`, so at every *other* open the
+presheaf is empty, and the sheaf condition over the empty cover of `⊥` is what would have to force the
+value at `⊥` to be trivial.  That is a statement about a sheafification limit this port does not
+develop, and it is not settled here.
+
+**Not proved, not claimed:** that the obligation holds.  The honest status is a sharp statement plus
+a corrected reason to think it is true.
 -/
 
 namespace HodgeStatement
