@@ -1,12 +1,18 @@
 #!/usr/bin/env python3
 """Mutation test for scripts/audit.py.
 
-Reading the audit's output and believing it is exactly the failure mode the audit exists to
-prevent.  So every check must be shown to **fire** when the condition it asserts is violated.
+Reading the audit output and believing it is exactly the failure mode the audit exists to prevent,
+so every check must be shown to FIRE when the condition it asserts is violated.
 
-Each mutation below is applied to a copy of the tree, the audit is run, and the specific check
-is required to FAIL.  The tree is restored from a pristine copy afterwards -- the original is
-never mutated in place.
+Two groups, handled differently:
+
+* STATIC mutations mutate a throwaway copy of the tree (no .lake needed).
+* BUILD-DEPENDENT mutations mutate the real tree in place and restore it in a finally block,
+  because they need the compiled library and a user-level Windows process cannot create symlinks
+  to reuse one.
+
+A mutation whose check the audit SKIPPED is reported as SKIPPED, not as fired: a condition that was
+never exercised is not a condition that was verified.
 """
 
 import io
@@ -17,149 +23,188 @@ import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-COPY_LAKE = "--with-build" in sys.argv
+WITH_BUILD = "--with-build" in sys.argv
+
+STATIC = []
+INPLACE = []
 
 
-def copytree(src, dst):
-    ignore = shutil.ignore_patterns("__pycache__", ".git")
-    if not COPY_LAKE:
-        ignore = shutil.ignore_patterns(".lake", ".git", "__pycache__")
-    shutil.copytree(src, dst, ignore=ignore)
-
-
-def run_audit(tree):
-    r = subprocess.run([sys.executable, os.path.join("scripts", "audit.py")],
-                       cwd=tree, capture_output=True, text=True)
-    return r.returncode, r.stdout + r.stderr
-
-
-def edit(path, fn):
-    body = io.open(path, encoding="utf-8").read()
-    new = fn(body)
-    assert new != body or True
-    io.open(path, "w", encoding="utf-8", newline="\n").write(new)
-
-
-MUTATIONS = []
-
-
-def mutation(name, expect_check, needs_build=False):
+def static(name, expect):
     def deco(fn):
-        MUTATIONS.append((name, expect_check, needs_build, fn))
+        STATIC.append((name, expect, fn))
         return fn
     return deco
 
 
-@mutation("add a module", "module count")
+def inplace(name, expect, rel_path):
+    def deco(fn):
+        INPLACE.append((name, expect, rel_path, fn))
+        return fn
+    return deco
+
+
+def run_audit(tree):
+    r = subprocess.run([sys.executable, os.path.join("scripts", "audit.py")],
+                       cwd=tree, capture_output=True, encoding="utf-8", errors="replace")
+    return r.returncode, (r.stdout or "") + (r.stderr or "")
+
+
+def copytree(src, dst):
+    shutil.copytree(src, dst, ignore=shutil.ignore_patterns(".lake", ".git", "__pycache__"))
+
+
+def edit(path, fn):
+    body = io.open(path, encoding="utf-8").read()
+    io.open(path, "w", encoding="utf-8", newline=chr(10)).write(fn(body))
+
+
+@static("add a module", "module count")
 def _(t):
     io.open(os.path.join(t, "HodgeStatement", "Extra.lean"), "w").write("import HodgeStatement.Faithful\n")
 
 
-@mutation("delete the entry point", "entry point present")
+@static("delete the entry point", "entry point present")
 def _(t):
     os.remove(os.path.join(t, "HodgeStatement", "Faithful.lean"))
 
 
-@mutation("modify a vendored upstream file", "vendored files byte-identical to upstream")
+@static("modify a vendored upstream file", "vendored files byte-identical to upstream")
 def _(t):
-    p = os.path.join(t, "HodgeStatement", "SanityChecks.lean")
-    edit(p, lambda s: s + "\n-- tampered\n")
+    edit(os.path.join(t, "HodgeStatement", "SanityChecks.lean"), lambda s: s + "\n-- tampered\n")
 
 
-@mutation("reintroduce a v4.31 workaround", "no v4.31 compatibility workarounds")
+@static("reintroduce a v4.31 workaround", "no v4.31 compatibility workarounds")
 def _(t):
-    p = os.path.join(t, "HodgeStatement", "ConiveauMono.lean")
-    edit(p, lambda s: "set_option backward.isDefEq.respectTransparency false\n" + s)
+    edit(os.path.join(t, "HodgeStatement", "ConiveauMono.lean"),
+         lambda s: "set_option backward.isDefEq.respectTransparency false\n" + s)
 
 
-@mutation("inject a real sorry", "no sorry in the library")
+@static("inject a real sorry", "no sorry in the library")
 def _(t):
-    p = os.path.join(t, "HodgeStatement", "ConiveauLattice.lean")
-    edit(p, lambda s: s.replace("end HodgeStatement", "theorem injected_sorry : (1 : Nat) = 2 := by sorry\n\nend HodgeStatement"))
+    edit(os.path.join(t, "HodgeStatement", "ConiveauLattice.lean"),
+         lambda s: s.replace("end HodgeStatement",
+                             "theorem injected_sorry : (1 : Nat) = 2 := by sorry\n\nend HodgeStatement"))
 
 
-@mutation("rename a prose-cited theorem out of existence", "prose-cited names resolve (decls or modules)")
+@static("rename a prose-cited theorem", "prose-cited names resolve (decls or modules)")
 def _(t):
-    p = os.path.join(t, "HodgeStatement", "CoefficientInjectivity.lean")
-    edit(p, lambda s: s.replace("theorem bettiToComplex_injective", "theorem bettiToComplex_inj_renamed"))
+    edit(os.path.join(t, "HodgeStatement", "CoefficientInjectivity.lean"),
+         lambda s: s.replace("theorem bettiToComplex_injective", "theorem bettiToComplex_inj_renamed"))
 
 
-@mutation("declare an axiom", "no escape hatches (axiom/unsafe/admit/native_decide)")
+@static("declare an axiom", "no escape hatches (axiom/unsafe/admit/native_decide)")
 def _(t):
     edit(os.path.join(t, "HodgeStatement", "SpanSingleton.lean"),
          lambda s: s.replace("end HodgeStatement",
                              "axiom injected_axiom : (1 : Nat) = 2\n\nend HodgeStatement"))
 
 
-@mutation("use admit", "no escape hatches (axiom/unsafe/admit/native_decide)")
+@static("use admit", "no escape hatches (axiom/unsafe/admit/native_decide)")
 def _(t):
     edit(os.path.join(t, "HodgeStatement", "EmptyComplement.lean"),
          lambda s: s.replace("end HodgeStatement",
                              "theorem injected_admit : (1 : Nat) = 2 := by admit\n\nend HodgeStatement"))
 
 
-@mutation("make the negative probe compile", "negative-control probe fails as intended", needs_build=True)
+@static("wrong module count in README", "README module count matches the tree")
 def _(t):
-    p = os.path.join(t, "Probes", "Negative.lean")
-    # replace the unprovable goal with a trivially true one
-    edit(p, lambda s: s.replace("complexify (⊤ : Submodule ℚ (BettiQ X.topCat k)) = ⊤ := by\n  rw [complexify]\n  simp",
-                                "_ = _ := rfl"))
+    edit(os.path.join(t, "README.md"),
+         lambda s: s.replace("The 20 extra modules prove", "The 21 extra modules prove"))
 
 
-@mutation("wrong module count in README", "README module count matches the tree")
-def _(t):
-    p = os.path.join(t, "README.md")
-    edit(p, lambda s: s.replace("The 20 extra modules prove", "The 21 extra modules prove"))
+@inplace("make the negative probe provable", "negative-control probe fails as intended",
+         "Probes/Negative.lean")
+def _(s):
+    """Replace the whole example with a trivially provable one.
+
+    Two earlier versions of this mutation did not actually fire, and both failures were instructive:
+
+    1. changing the tactic to `simp` does not prove `complexify ⊤ = ⊤`, so the probe still
+       failed and the mutation looked inert;
+    2. replacing the statement with `complexify ⊥ = ⊥` and citing `complexify_bot X` fails to
+       elaborate because `complexify_bot` takes `k : ℕ` while the example's `k : ℤ`.
+
+    Using a statement with no library dependency at all removes both traps: what is being tested is
+    the audit's reaction to a *compiling* probe, not the arithmetic of the probe.
+    """
+    return s.replace(
+        """example {N d : ℕ} (X : SmoothProjectiveVariety N d) (k : ℤ) :
+    complexify (⊤ : Submodule ℚ (BettiQ X.topCat k)) = ⊤ := by
+  rw [complexify]
+  simp""",
+        """example : (1 : Nat) = 1 := rfl""")
 
 
 def main():
-    tmp = tempfile.mkdtemp(prefix="hodge-mut-")
-    tree = os.path.join(tmp, "tree")
-    try:
-        copytree(ROOT, tree)
-        # baseline must pass first, otherwise the mutations prove nothing
-        rc, out = run_audit(tree)
-        out_of_baseline = out
-        print("baseline audit exit=%d" % rc)
-        if rc != 0:
-            print(out)
-            print("BASELINE FAILS -- mutation results would be meaningless")
-            return 1
+    rc, base = run_audit(ROOT)
+    print("baseline audit exit=%d" % rc)
+    if rc != 0:
+        for line in base.splitlines():
+            if "FAIL" in line or "summary" in line:
+                print("    " + line)
+        print("")
+        print("BASELINE DOES NOT PASS -- mutation results would be meaningless.")
+        return 1
 
-        failures = 0
-        skipped = 0
-        for name, expect, needs_build, fn in MUTATIONS:
-            if needs_build and not COPY_LAKE:
-                print("SKIP  mutation=%-46s needs a built library" % name)
-                skipped += 1
-                continue
-            # A check the audit itself skipped cannot be made to fire; do not count it either way.
-            if "SKIP  " + expect in out_of_baseline:
-                print("SKIP  mutation=%-46s audit skipped that check in the baseline" % name)
+    fired = 0
+    missed = 0
+    skipped = 0
+    tmp = tempfile.mkdtemp(prefix="hodge-mut-")
+    try:
+        for name, expect, fn in STATIC:
+            if "SKIP  " + expect in base:
+                print("SKIP  %-52s audit skipped that check" % name)
                 skipped += 1
                 continue
             mutant = os.path.join(tmp, "m")
-            if os.path.exists(mutant):
-                shutil.rmtree(mutant)
-            copytree(tree, mutant)
+            shutil.rmtree(mutant, ignore_errors=True)
+            copytree(ROOT, mutant)
             fn(mutant)
-            rc, out = run_audit(mutant)
-            fired = ("FAIL  " + expect) in out and rc != 0
-            print("%s  mutation=%-46s expects '%s' -> %s"
-                  % ("OK  " if fired else "MISS", name, expect,
-                     "fired (exit=%d)" % rc if fired else "DID NOT FIRE (exit=%d)" % rc))
-            if not fired:
-                failures += 1
+            mrc, out = run_audit(mutant)
+            ok = ("FAIL  " + expect) in out and mrc != 0
+            if ok:
+                fired += 1
+                print("OK    %-52s -> fired (exit=%d)" % (name, mrc))
+            else:
+                missed += 1
+                print("MISS  %-52s -> DID NOT FIRE (exit=%d)" % (name, mrc))
                 for line in out.splitlines():
                     if "FAIL" in line or "summary" in line:
-                        print("      " + line)
-        print()
-        print("mutations=%d undetected=%d skipped=%d" % (len(MUTATIONS), failures, skipped))
-        if skipped:
-            print("NOTE  %d build-dependent mutation(s) were not exercised; rerun with --with-build." % skipped)
-        return 1 if failures else 0
+                        print("        " + line)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+
+    for name, expect, rel, fn in INPLACE:
+        if not WITH_BUILD:
+            print("SKIP  %-52s needs --with-build" % name)
+            skipped += 1
+            continue
+        if "SKIP  " + expect in base:
+            print("SKIP  %-52s audit skipped that check" % name)
+            skipped += 1
+            continue
+        target = os.path.join(ROOT, rel)
+        body = io.open(target, encoding="utf-8").read()
+        try:
+            io.open(target, "w", encoding="utf-8", newline=chr(10)).write(fn(body))
+            irc, out = run_audit(ROOT)
+        finally:
+            io.open(target, "w", encoding="utf-8", newline=chr(10)).write(body)
+        ok = ("FAIL  " + expect) in out and irc != 0
+        if ok:
+            fired += 1
+            print("OK    %-52s -> fired (exit=%d)" % (name, irc))
+        else:
+            missed += 1
+            print("MISS  %-52s -> DID NOT FIRE (exit=%d)" % (name, irc))
+            for line in out.splitlines():
+                if "FAIL" in line or "summary" in line:
+                    print("        " + line)
+
+    total = len(STATIC) + len(INPLACE)
+    print("")
+    print("mutations=%d fired=%d missed=%d skipped=%d" % (total, fired, missed, skipped))
+    return 1 if missed else 0
 
 
 if __name__ == "__main__":

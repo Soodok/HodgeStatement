@@ -80,23 +80,42 @@ Three gaps, named precisely rather than papered over:
 
 ## Verification
 
-**State as of this commit: the source has NOT been compiled against Mathlib v4.36.** No cache
-exists for the pinned revision (`fc4f59e`); `cache.mathlib.org` returns 404 for it, so Mathlib is
-being built from source locally (about 18k jobs). Until that finishes, only the static checks have
-actually run:
+All of the following was run on Mathlib `fc4f59e` / Lean `v4.36.0`:
 
 ```
-python3 scripts/audit.py          exit 0   (8 checks, 2 SKIPPED: library not built)
-python3 scripts/mutation_test.py  exit 0   (10 mutations, 9 fired, 1 SKIPPED)
+lake build                       6948 jobs, exit 0, 0 errors
+lake build Tests                   built, exit 0
+axiom audit on 9 theorems          only {propext, Classical.choice, Quot.sound}
+python3 scripts/audit.py           exit 0 -- 10 checks, 0 failures, 0 skipped
+python3 scripts/mutation_test.py --with-build
+                                  exit 0 -- 10 mutations, 10 fired, 0 missed
 ```
 
-The audit prints `state audit: OK, but 2 check(s) SKIPPED` rather than a bare `OK` when the library
-is absent: a run that did not exercise every check verified less than a full run and must not look
-identical to one. The two skipped checks are the ones that invoke Lean.
+### Why the checks are shaped the way they are
 
-This section will be replaced with real build output and the `#print axioms` audit once the build
-completes. It is written this way deliberately -- a README asserting `0 errors` before anything
-compiled is exactly the failure mode this repository's audit exists to prevent.
+`scripts/audit.py` is a **state** check, not a build wrapper. It verifies that the five vendored
+files are byte-identical to upstream (SHA-256 pinned in the script), that the twenty added modules
+are the ones the prose describes, that every identifier cited in this README resolves to a real
+declaration, that no `sorry`/`axiom`/`unsafe`/`admit`/`native_decide` appears, and that none of
+the v4.31 workarounds survived.
+
+It prints `OK, but N check(s) SKIPPED` when the library is absent, rather than a bare `OK`. A run
+that did not exercise every check verified less than a full run and must not look identical to one.
+
+`scripts/mutation_test.py` exists because reading the audit's output and believing it is exactly
+the failure mode the audit is meant to catch. Each mutation is applied to a copy of the tree and
+the corresponding check must **fire**. One earlier run of a related audit printed `PASS` while
+resolving 0 of 25 names, because the assertion was `len(errors) == 0` on a list nothing ever
+appended to. A check whose condition is never exercised buys confidence it does not earn.
+
+Two mutations in this file initially did not fire, and both reasons are recorded in the source:
+changing a tactic to `simp` did not make the probe provable, and a replacement proof cited a
+lemma with the wrong index type. Neither was caught by reading the diff; both were caught by the
+mutation test failing to fire.
+
+`scripts/axiom_audit.py` checks a **whitelist** of `{propext, Classical.choice, Quot.sound}`,
+not a blacklist of `sorryAx`. A blacklist would let `axiom foo : False` through: the library would
+compile, the axiom would be listed, and nothing would be looking for it.
 
 ## Build
 

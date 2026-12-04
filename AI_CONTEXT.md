@@ -84,3 +84,52 @@ cache 端点的正确说法（纠正我之前的判断）：
 - 但对 fc4f59e 直接 GET 仍 404，且 `lake exe cache get` 在新仓库里因依赖拉取失败未跑通。
 - 结论未变：**只能源码编译**，但原因要记对——不是「官方 cache 全 404」，而是端点在 cache.mathlib.org，
   该 pin 无对应产物，且依赖网络不稳。
+
+## 2026-12-04 16:13 —— 构建完成，全部验证通过
+
+### 实测结果（全部在 Mathlib fc4f59e / Lean v4.36.0 上）
+
+```
+lake build                        6948 jobs, exit 0, 0 errors
+lake build Tests                  built, exit 0
+axiom audit (9 theorems)          仅 {propext, Classical.choice, Quot.sound}
+scripts/audit.py                  10 checks, 0 failures, 0 skipped
+scripts/mutation_test.py --with-build   10 mutations, 10 fired, 0 missed
+```
+
+### 唯一的真实 4.36 不兼容点
+
+`CoefficientInjectivity.lean` 的 `bettiToComplex_injective`。4.31 版用的是「先 rw 再 assoc」
+的改写链；在 4.36 上 `rw` 在 `instances` 透明度下匹配模式，而 `BettiQOn`/`HypercohomologyOn`
+是普通 `def`，不展开，于是 `(hypercohomologyMap ?f) ?x` 匹配不上 `z`；把模式展开也无用，因为
+`z ≫ m` 整个类型在 implicit 透明度下都不成立。
+
+正解是上游 PR #1 的形态：不用改写链，直接用 `IsSplitMono.mk' ⟨n, hshift⟩` +
+`(cancel_mono m).1 h`。因为**项级 defeq 检查走 `default`（半可归约）透明度，能看穿 `BettiQOn`；
+而 `rw` 走 `instances` 透明度，看不穿**。所以同一个事实，改写式写法需要透明度开关，项级写法
+一个开关都不需要。这解释了为什么 4.31 版需要 `backward.isDefEq.respectTransparency false`
+——不是因为库不同，是因为证法不同。
+
+### cache 的正确结论（此前判断有误，已纠正）
+
+- 真实端点是 **https://cache.mathlib.org**（`Cache/Infra.lean:121`）。
+- `lake exe cache get` 在 `lake-manifest.json` 存在时可用，**成功下载 6575 个文件 / 117 秒**。
+- 之前 404 是因为我自己拼的 URL 路径不对（布局是 `root/f/<repo>/<sha>/...`，不是 `root/<sha>.tar.bz2`）。
+- 所以「4.36 无法用 cache」这个结论是**错的**，真相是：需要先有 manifest 才能用 cache 客户端。
+
+### 自己的 bug（这轮新增）
+
+1. `mutation_test` 第一版对绝对路径 `cp -r .lake`，3GB × 10 次不可行；Windows 非管理员又不能建符号链接
+   （WinError 1314）。改成：静态变异用副本（不含 .lake），依赖构建的变异**就地改真树 + finally 恢复**。
+2. line 修复时我用 Python 字符串替换写进了 `>>` 和零宽空格，编译前就靠肉眼发现并修掉。
+3. 负向探针的变异两次「没触发」，两次都不是脚本问题而是变异本身无效：
+   一次把 tactic 改成 `simp` 但 `simp` 证不出 `complexify ⊤ = ⊤`；
+   一次换成 `complexify ⊥ = ⊥` 但 `complexify_bot` 收 `k : ℕ` 而例子里是 `k : ℤ`。
+   **两次都是靠变异测试没触发才发现的，不是靠读 diff。**
+4. 审计脚本在 Windows 上 subprocess 用 GBK 解码 Lean 的 UTF-8 输出 → 崩溃。已显式 `encoding="utf-8"`。
+
+### 下一步
+
+1. 提交并推送（这一步会触发 GitHub Actions，用云端 cache 全新构建，验证可复现性）。
+2. 建 release / 更新 README 徽章。
+3. 向 hodge-computer/statement 提 issue 或 PR，指向本仓库。

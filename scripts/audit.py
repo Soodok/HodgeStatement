@@ -154,6 +154,8 @@ EXTERNAL = {
     "IsAddApply", "IsSMulApply", "eval_smul",        # Mathlib identifiers, cited as 'not needed'
     "dcf5f5af", "fc4f59e577feb1a4956671bc04ac18aaaf8cd842", "f65f5af", "fc4f59e",
     "sorry", "sorryAx", "rfl", "simp", "omega",
+    # Lean keywords named in the prose when describing what is *absent* from the library.
+    "axiom", "admit", "unsafe", "native_decide", "maxHeartbeats",
 }
 known = set(decls) | set(lean_files) | EXTERNAL
 unresolved = sorted(c for c in cited if c not in known)
@@ -206,7 +208,10 @@ elif os.path.exists(probe):
         lake = None
     if lake is not None:
         r = subprocess.run([lake, "env", "lean", os.path.join("Probes", "Negative.lean")],
-                           cwd=ROOT, capture_output=True, text=True, env=env)
+                           cwd=ROOT, capture_output=True, env=env,
+                           encoding="utf-8", errors="replace")
+        r.stdout = r.stdout or ""
+        r.stderr = r.stderr or ""
         ok = r.returncode != 0
         check("negative-control probe fails as intended", ok,
               "PROBE COMPILED -- the gap it documents may have closed" if not ok
@@ -218,7 +223,10 @@ elif os.path.exists(probe):
         pos = os.path.join(ROOT, "Probes", "Positive.lean")
         if os.path.exists(pos):
             pr = subprocess.run([lake, "env", "lean", os.path.join("Probes", "Positive.lean")],
-                                cwd=ROOT, capture_output=True, text=True, env=env)
+                                cwd=ROOT, capture_output=True, env=env,
+                                encoding="utf-8", errors="replace")
+            pr.stdout = pr.stdout or ""
+            pr.stderr = pr.stderr or ""
             check("positive control compiles", pr.returncode == 0,
                   (pr.stdout + pr.stderr).strip().split(chr(10))[0][:120]
                   if pr.returncode != 0 else "exit=0")

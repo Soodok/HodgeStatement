@@ -18,8 +18,8 @@ open HodgeStatement
 example : (0 : ℤ) = 0 := rfl
 
 /-- Provable, and it actually uses the library: `complexify ⊥ = ⊥`. -/
-example {N d : ℕ} (X : SmoothProjectiveVariety N d) (k : ℤ) :
-    complexify (⊥ : Submodule ℚ (BettiQ X.topCat k)) = ⊥ :=
-  complexify_bot (X := X.topCat) (k := k)
+example {N d k : ℕ} (X : SmoothProjectiveVariety N d) :
+    complexify (X := X.topCat) (k := (k : ℤ)) (⊥ : Submodule ℚ (BettiQ X.topCat k)) = ⊥ :=
+  complexify_bot X
 
 end Probes.Positive

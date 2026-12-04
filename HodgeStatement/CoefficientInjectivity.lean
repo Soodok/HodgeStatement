@@ -76,14 +76,20 @@ theorem bettiToComplex_injective (X : TopCat.{0}) (k : ℤ) :
   have hshift : (DerivedCategory.Q.map (constRatToComplexComplexMap X))⟦k⟧' ≫
       (DerivedCategory.Q.map g)⟦k⟧' = 𝟙 _ := by
     simpa using congrArg (fun t => t⟦k⟧') hQ
-  -- Every class is recovered from its image by post-composing with the retraction.
-  have recover : ∀ z : BettiQ X k,
-      (bettiToComplex X k z) ≫ (DerivedCategory.Q.map g)⟦k⟧' = z := by
-    intro z
-    rw [bettiToComplex_apply, hypercohomologyMap_apply, Category.assoc, hshift, Category.comp_id]
+  -- `bettiToComplex` is `hypercohomologyMap` at every degree (bettiToComplex_apply is `rfl`).
+  -- So the value on `z` IS the morphism `z ≫ m`, and `m ≫ n = 1` makes `m` a split mono.
+  -- Injectivity of `z ↦ z ≫ m` is then `cancel_mono`.
+  --
+  -- Upstream PR #1 uses exactly this shape. It is worth noting *why* it works where a rewrite
+  -- chain does not: term-level defeq checking runs at `default` (semireducible) transparency,
+  -- which sees through `BettiQOn`; `rw` matches patterns at `instances` transparency, where
+  -- `BettiQOn` -- a plain `def` -- stays opaque. So the rewrite form needs a transparency option
+  -- and this form needs none.
+  let m := (DerivedCategory.Q.map (constRatToComplexComplexMap X))⟦k⟧'
+  let n := (DerivedCategory.Q.map g)⟦k⟧'
+  haveI : IsSplitMono m := IsSplitMono.mk' ⟨n, hshift⟩
   intro x y h
-  rw [← recover x, ← recover y, h]
-
+  exact (cancel_mono m).1 h
 /-- **A rational subspace vanishes exactly when its complexification vanishes.**
 
 This is the direction that was previously conditional on an injectivity obligation; with
