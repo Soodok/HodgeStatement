@@ -158,4 +158,12 @@ example {N d : ℕ} (X : SmoothProjectiveVariety N d) {k c : ℕ} (hc : k < c)
      HasGeometricConiveau X k 0 H :=
    clayHodgeFaithful_zero_of_pure X hX k H h
 
+
+ /-- The contrast: on a nonempty space the empty sieve does not cover `top`, so the vanishing
+ theorem above is about emptiness and not about everything. -/
+ example {X : TopCat.{0}} [Nonempty X] :
+     (⊥ : CategoryTheory.Sieve (⊤ : TopologicalSpace.Opens X)) ∉
+       _root_.Opens.grothendieckTopology X (⊤ : TopologicalSpace.Opens X) :=
+   clayHodgeFaithful_emptyCoverContrast
+
  end Tests.Faithful

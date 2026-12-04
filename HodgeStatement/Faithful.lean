@@ -419,6 +419,13 @@ theorem clayHodgeFaithful_emptyRestriction_holds :
     clayHodgeFaithful_emptyRestriction_obligation :=
   restriction_from_empty_is_zero_obligation_holds
 
+/-- The load-bearing step is about emptiness, not about everything: at `top` of a nonempty
+space the empty sieve stops covering.  Companion to the vanishing theorems above. -/
+theorem clayHodgeFaithful_emptyCoverContrast {X : TopCat.{0}} [Nonempty X] :
+    (⊥ : CategoryTheory.Sieve (⊤ : TopologicalSpace.Opens X)) ∉
+      _root_.Opens.grothendieckTopology X (⊤ : TopologicalSpace.Opens X) :=
+  empty_sieve_not_cover_top_of_nonempty
+
 /-- Consequently the coniveau-zero case needs purity alone: no open obligation remains there. -/
 theorem clayHodgeFaithful_zero_of_pure {N d : ℕ} (X : SmoothProjectiveVariety N d)
     (hX : zariskiDim X.carrier ≤ (d : WithBot ℕ∞)) (k : ℕ)

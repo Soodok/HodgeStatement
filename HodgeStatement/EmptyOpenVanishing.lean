@@ -149,4 +149,20 @@ theorem empty_complement_restriction_is_zero_holds :
   empty_complement_restriction_of_empty_restriction
     restriction_from_empty_is_zero_obligation_holds
 
+
+/-! ### 6. The contrast that makes step 1 non-vacuous -/
+
+/-- **The sharp companion to `bot_sieve_mem`.**  On a nonempty space the empty sieve does *not*
+cover `⊤`.  So step 1 is a statement about emptiness, not a statement about everything: the
+coverage of `⊥` comes from there being no points to witness, and the moment there is a point the
+same sieve stops covering.  Recorded as a theorem so that the argument cannot be read as "the
+empty sieve covers anything". -/
+theorem empty_sieve_not_cover_top_of_nonempty {X : TopCat.{0}} [Nonempty X] :
+    (⊥ : Sieve (⊤ : Opens X)) ∉ Opens.grothendieckTopology X (⊤ : Opens X) := by
+  rw [Opens.mem_grothendieckTopology]
+  intro h
+  obtain ⟨x⟩ := (inferInstance : Nonempty X)
+  obtain ⟨V, f, hf, hx⟩ := h x (show x ∈ (⊤ : Opens X) from trivial)
+  exact hf
+
 end HodgeStatement

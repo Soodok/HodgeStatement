@@ -121,6 +121,9 @@ Three open gaps, named precisely rather than papered over (one more was closed t
    subsingleton section set there (via `isSheaf_iff_isSheaf_of_type` and the empty presieve), which
    after sheafification plus the free–forget adjunction makes `Hom(ℤ_⊥, S)` a subsingleton; taking
    `S := ℤ_⊥` gives `𝟙 = 0`, i.e. `IsZero (freeZ X ⊥)`.  So coniveau zero needs purity alone.
+   The companion theorem `empty_sieve_not_cover_top_of_nonempty` records that this is a statement about
+   emptiness: on a nonempty space the same empty sieve no longer covers `⊤`, so the argument cannot
+   be read as "the empty sieve covers everything".
 3. `bettiQ_nontrivial_obligation` — nobody here computes `H^k` of a specific variety. Non-vacuity
    is argued structurally (filtration, inhabited domain), not by exhibiting nonzero cohomology.
 4. **No geometric Gysin class.** Constructing it needs cup-product, proper pushforward, and a
