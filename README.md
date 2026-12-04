@@ -18,7 +18,7 @@ addition is listed in [`ADDITIONS.md`](ADDITIONS.md).
 | `HodgeStatement.BettiCohomology` | derived sheaf cohomology, hypercohomology, excision/restriction, conjugation, Hodge filtration |
 | `HodgeStatement.Statement` | `GeneralizedHodgeConjecture`, `OrdinaryHodgeConjecture` |
 | `HodgeStatement.SanityChecks` | non-vacuity: filtration decreasing and starting at `⊤`, `ℂℙ^0` has dimension 0 |
-| `HodgeStatement.` *(26 more)* | the structure theorems below |
+| `HodgeStatement.` *(27 more)* | the structure theorems below |
 | `HodgeStatement.Faithful` | the production entry point |
 
 The first five are upstream. The rest are ours.
@@ -26,7 +26,7 @@ The first five are upstream. The rest are ours.
 ## What the additions establish
 
 The upstream statement is faithful but says nothing about the **structure** of the objects in it.
-The 27 extra modules prove that the definitions behave as the textbook says they should — which is
+The 28 extra modules prove that the definitions behave as the textbook says they should — which is
 what makes the statement checkable by a reader rather than merely well-typed:
 
 **The Hodge side meets the textbook condition.**
@@ -99,6 +99,17 @@ that without the substructure hypothesis the conjugated intersection would be `H
 rather than `H_ℂ ⊓ H^{q,p}`. It is not — `H_ℂ^c = H_ℂ` always — and
 `conjSubmodule_complexify_inf_hodgeComponent'` now proves the intersection swaps with no
 hypothesis. The false claim is recorded in the docstring rather than deleted.
+**The conjecture has a level form, and it is equivalent.** `generalizedHodgeConjecture_iff_levelForm`:
+the statement `∀ H admissible, conclusion H` over an unidentified set of subspaces is equivalent to
+`∀ k c, conclusion (coniveauLevel X k c)`, i.e. to checking one canonical object per `(k, c)`. The
+`→` direction is trivial (the level is admissible); the `←` direction is where the content is and it
+rests on geometric coniveau being **downward closed** (`hasGeometricConiveau_of_le`) — without that
+the two forms would not be equivalent. This is the asymmetry `ConiveauAsymmetry` records: geometric
+coniveau is down-closed, Hodge coniveau is up-closed. What the reformulation buys: the quantifier
+over all admissible subspaces disappears, leaving a finite list of objects `(X, k, c)`. What it does
+not buy: no new evidence for the conjecture itself, and `coniveauLevel` is not computed for any
+variety.
+
 **The coniveau filtration exists as a function.** `coniveauLevel X k c` is the greatest subspace of
 Hodge coniveau `≥ c`, and it is proved admissible (`coniveauLevel_isAdmissible`), maximal
 (`le_coniveauLevel`), decreasing (`coniveauLevel_antitone`), and terminating: zero for `k < 2c`

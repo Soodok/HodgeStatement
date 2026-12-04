@@ -24,6 +24,7 @@ import HodgeStatement.ConiveauUnconditional
 import HodgeStatement.ConiveauTwoMul
 import HodgeStatement.ConiveauClosure
 import HodgeStatement.ConiveauFiltration
+import HodgeStatement.LevelForm
 import HodgeStatement.HodgeComponentSwap
 import HodgeStatement.HodgeDecompositionConj
 import HodgeStatement.OrdinarySingleClass
@@ -498,13 +499,20 @@ theorem clayHodgeFaithful_coniveau_level_exists {N d : Nat} (X : SmoothProjectiv
         ∀ H : Submodule Rat (BettiQ X.topCat k), HasHodgeConiveau X k c H → H ≤ Hmax :=
   exists_maximal_hasHodgeConiveau X k c
 
-/-- **The coniveau filtration, as a function of the codimension.**  For each `c` and each degree
-`k`, `coniveauLevel X k c` is the greatest subspace of Hodge coniveau `≥ c`; it is admissible,
-maximal, decreasing in `c`, and zero once `k < 2c`.
+/-- **The Generalized Hodge Conjecture in level form.**  Rather than quantifying over every rational
+subspace of Hodge coniveau `≥ c`, it asks only that the greatest such subspace -- `coniveauLevel X k c`
+`-- have geometric coniveau `≥ c`. -/
+def clayHodgeFaithful_levelForm : Prop :=
+  generalizedHodgeConjectureLevelForm
 
-A caution recorded in the module: `coniveauLevel X k 0 = ⊤` is *not* proved and is not provable
-from these hypotheses -- at `c = 0` the admissibility equation is the full Hodge decomposition,
-which is exactly what the open quasi-isomorphism obligation would supply. -/
+/-- **The conjecture may be reformulated around one canonical object per `(k, c)`.**  The two forms
+are equivalent: the level is admissible, so the original conjecture applies to it; and any admissible
+`H` sits inside the level, with geometric coniveau passing to subspaces.  The second direction is
+where the content is, and it rests on `hasGeometricConiveau_of_le` -- not on any assumption. -/
+theorem clayHodgeFaithful_levelForm_iff :
+    grothendieckHodgeFaithful ↔ clayHodgeFaithful_levelForm :=
+  generalizedHodgeConjecture_iff_levelForm
+
 theorem clayHodgeFaithful_coniveauLevel_antitone {N d : Nat} (X : SmoothProjectiveVariety N d)
     (k : Nat) {c c' : Nat} (hcc : c ≤ c') :
     coniveauLevel X k c' ≤ coniveauLevel X k c :=

@@ -221,4 +221,13 @@ example {N d : ℕ} (X : SmoothProjectiveVariety N d) {k c : ℕ} (hc : k < c)
      {H : Submodule ℚ (BettiQ X.topCat k)} (hH : HasHodgeConiveau X k c H) :
      H ≤ coniveauLevel X k c :=
    clayHodgeFaithful_le_coniveauLevel X k c hH
+
+ /-- The conjecture can be stated with one canonical object per (k, c) instead of quantifying
+     over every admissible subspace. -/
+ example : grothendieckHodgeFaithful ↔ clayHodgeFaithful_levelForm :=
+   clayHodgeFaithful_levelForm_iff
+
+ /-- And the equivalence is the one proved in LevelForm, not a re-statement. -/
+ example : GeneralizedHodgeConjecture ↔ generalizedHodgeConjectureLevelForm :=
+   generalizedHodgeConjecture_iff_levelForm
  end Tests.Faithful
