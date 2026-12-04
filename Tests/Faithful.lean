@@ -205,4 +205,20 @@ example {N d : ℕ} (X : SmoothProjectiveVariety N d) {k c : ℕ} (hc : k < c)
      (hH : ∀ i, HasHodgeConiveau X k c (H i)) :
      HasHodgeConiveau X k c (⨆ i, H i) :=
    clayHodgeFaithful_coniveau_iSup X hH
+
+ /-- The coniveau filtration: levels decrease as the codimension requirement grows. -/
+ example {N d : ℕ} (X : SmoothProjectiveVariety N d) (k : ℕ) {c c' : ℕ} (hcc : c ≤ c') :
+     coniveauLevel X k c' ≤ coniveauLevel X k c :=
+   clayHodgeFaithful_coniveauLevel_antitone X k hcc
+
+ /-- And it terminates: above k / 2 the level is zero. -/
+ example {N d : ℕ} (X : SmoothProjectiveVariety N d) {k c : ℕ} (hc : k < 2 * c) :
+     coniveauLevel X k c = ⊥ :=
+   clayHodgeFaithful_coniveauLevel_terminates X hc
+
+ /-- Maximality: every admissible H lies inside the level. -/
+ example {N d : ℕ} (X : SmoothProjectiveVariety N d) (k c : ℕ)
+     {H : Submodule ℚ (BettiQ X.topCat k)} (hH : HasHodgeConiveau X k c H) :
+     H ≤ coniveauLevel X k c :=
+   clayHodgeFaithful_le_coniveauLevel X k c hH
  end Tests.Faithful

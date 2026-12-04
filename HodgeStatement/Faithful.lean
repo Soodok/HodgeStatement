@@ -23,6 +23,7 @@ import HodgeStatement.HodgeComponentVanishing
 import HodgeStatement.ConiveauUnconditional
 import HodgeStatement.ConiveauTwoMul
 import HodgeStatement.ConiveauClosure
+import HodgeStatement.ConiveauFiltration
 import HodgeStatement.HodgeComponentSwap
 import HodgeStatement.HodgeDecompositionConj
 import HodgeStatement.OrdinarySingleClass
@@ -496,6 +497,29 @@ theorem clayHodgeFaithful_coniveau_level_exists {N d : Nat} (X : SmoothProjectiv
       HasHodgeConiveau X k c Hmax ∧
         ∀ H : Submodule Rat (BettiQ X.topCat k), HasHodgeConiveau X k c H → H ≤ Hmax :=
   exists_maximal_hasHodgeConiveau X k c
+
+/-- **The coniveau filtration, as a function of the codimension.**  For each `c` and each degree
+`k`, `coniveauLevel X k c` is the greatest subspace of Hodge coniveau `≥ c`; it is admissible,
+maximal, decreasing in `c`, and zero once `k < 2c`.
+
+A caution recorded in the module: `coniveauLevel X k 0 = ⊤` is *not* proved and is not provable
+from these hypotheses -- at `c = 0` the admissibility equation is the full Hodge decomposition,
+which is exactly what the open quasi-isomorphism obligation would supply. -/
+theorem clayHodgeFaithful_coniveauLevel_antitone {N d : Nat} (X : SmoothProjectiveVariety N d)
+    (k : Nat) {c c' : Nat} (hcc : c ≤ c') :
+    coniveauLevel X k c' ≤ coniveauLevel X k c :=
+  coniveauLevel_antitone X k hcc
+
+/-- The filtration terminates: levels above `k / 2` are zero. -/
+theorem clayHodgeFaithful_coniveauLevel_terminates {N d : Nat} (X : SmoothProjectiveVariety N d)
+    {k c : Nat} (hc : k < 2 * c) : coniveauLevel X k c = ⊥ :=
+  coniveauLevel_eq_bot_of_lt_two_mul X hc
+
+/-- Maximality: every subspace of coniveau `≥ c` lies inside the level. -/
+theorem clayHodgeFaithful_le_coniveauLevel {N d : Nat} (X : SmoothProjectiveVariety N d)
+    (k c : Nat) {H : Submodule Rat (BettiQ X.topCat k)} (hH : HasHodgeConiveau X k c H) :
+    H ≤ coniveauLevel X k c :=
+  le_coniveauLevel X k c hH
 
 /-- The coniveau condition is closed under suprema of any size, not only binary joins. -/
 theorem clayHodgeFaithful_coniveau_iSup {N d : Nat} (X : SmoothProjectiveVariety N d)

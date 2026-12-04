@@ -18,7 +18,7 @@ addition is listed in [`ADDITIONS.md`](ADDITIONS.md).
 | `HodgeStatement.BettiCohomology` | derived sheaf cohomology, hypercohomology, excision/restriction, conjugation, Hodge filtration |
 | `HodgeStatement.Statement` | `GeneralizedHodgeConjecture`, `OrdinaryHodgeConjecture` |
 | `HodgeStatement.SanityChecks` | non-vacuity: filtration decreasing and starting at `⊤`, `ℂℙ^0` has dimension 0 |
-| `HodgeStatement.` *(25 more)* | the structure theorems below |
+| `HodgeStatement.` *(26 more)* | the structure theorems below |
 | `HodgeStatement.Faithful` | the production entry point |
 
 The first five are upstream. The rest are ours.
@@ -26,7 +26,7 @@ The first five are upstream. The rest are ours.
 ## What the additions establish
 
 The upstream statement is faithful but says nothing about the **structure** of the objects in it.
-The 26 extra modules prove that the definitions behave as the textbook says they should — which is
+The 27 extra modules prove that the definitions behave as the textbook says they should — which is
 what makes the statement checkable by a reader rather than merely well-typed:
 
 **The Hodge side meets the textbook condition.**
@@ -99,6 +99,19 @@ that without the substructure hypothesis the conjugated intersection would be `H
 rather than `H_ℂ ⊓ H^{q,p}`. It is not — `H_ℂ^c = H_ℂ` always — and
 `conjSubmodule_complexify_inf_hodgeComponent'` now proves the intersection swaps with no
 hypothesis. The false claim is recorded in the docstring rather than deleted.
+**The coniveau filtration exists as a function.** `coniveauLevel X k c` is the greatest subspace of
+Hodge coniveau `≥ c`, and it is proved admissible (`coniveauLevel_isAdmissible`), maximal
+(`le_coniveauLevel`), decreasing (`coniveauLevel_antitone`), and terminating: zero for `k < 2c`
+(`coniveauLevel_eq_bot_of_lt_two_mul`). Before this file the repository had an existence statement
+per level and no function; a filtration is a function.
+
+One property the reader of a Hodge filtration will expect is **not** proved and is **not derivable**
+from these hypotheses: `coniveauLevel X k 0 = ⊤`. At `c = 0` admissibility reads
+`H_ℂ = ⨆ p, H_ℂ ⊓ H^{p,k-p}`, which for `H = ⊤` is the full Hodge decomposition — precisely what the
+open quasi-isomorphism obligation would supply. An earlier draft of the module tried to prove it;
+the failure was not technical, it was an attempt to obtain the missing theorem by accident. That is
+written into the module docstring so the expectation is corrected at the point where it arises.
+
 **Every coniveau level exists.** `exists_maximal_hasHodgeConiveau`: for each `(k, c)` there is a
 greatest subspace of Hodge coniveau `≥ c`, i.e. one admissible `Hmax` containing every admissible
 `H`. Grothendieck's coniveau filtration is built from these levels; a repository that can only say
