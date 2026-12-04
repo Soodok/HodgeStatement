@@ -26,6 +26,7 @@ import HodgeStatement.HodgeComponentSwap
 import HodgeStatement.HodgeDecompositionConj
 import HodgeStatement.OrdinarySingleClass
 import HodgeStatement.DomainInhabited
+import HodgeStatement.FaithfulnessObligation
 
 /-!
 # The faithful Hodge statement, in the repository's namespace
@@ -267,9 +268,61 @@ theorem clayHodgeFaithful_hypothesis_vacuous_of_subsingleton {N d p : Nat}
       bettiToComplex X.topCat ((2 * p : Nat) : Int) a ∈ hodgeComponent X (2 * p) p p := 
   ordinaryConjecture_hypothesis_trivial_of_subsingleton X
 
+/-- **The semantic faithfulness obligation: the de Rham comparison is a quasi-isomorphism.**
+
+This is the holomorphic Poincaré lemma, promoted from a hypothesis threaded through individual
+theorems into an entry in this ledger.  It is the sharpest of the open gaps, not the mildest:
+`hodgeFiltration` is defined as `filtrationSubmodule (holDeRhamComparison X) k p`, and that
+definition reads `C.toComplex` and nothing else.  `filtration_sharpness` records what that means --
+`F^p = ⊤` exactly when every comparison image lands in its truncation's range -- so a comparison
+morphism that were identically zero would flatten the Hodge filtration to the indiscrete one.
+
+Without this obligation the development proves that *some* filtration behaves as the conjecture
+needs; with it, that filtration *is* the Hodge filtration.  `EQUIVALENCE.md` section 5 gives the
+paper argument (Poincaré lemma, Dolbeault resolution, Kähler harmonic projection); none of the
+three is formalizable in this dependency cone, since Mathlib has no complex manifold, no Hodge
+Laplacian, and no elliptic-operator theory.
+-/
+def clayHodgeFaithful_quasiIso_obligation : Prop :=
+  deRhamComparison_quasiIso_obligation
+
+/-- **Assuming the obligation does work.**  The previously conditional vanishing of the filtration
+beyond the variety's dimension becomes unconditional, so this is a live hypothesis rather than a
+decorative one. -/
+theorem clayHodgeFaithful_filtration_vanishes_of_quasiIso {N d : Nat}
+    (X : SmoothProjectiveVariety N d) (h : clayHodgeFaithful_quasiIso_obligation)
+    (k : Nat) {p : Nat} (hp : d < p) : hodgeFiltration X k p = ⊥ :=
+  hodgeFiltration_eq_bot_of_obligation X h k hp
+
+/-- The same assumption discharges the out-of-range Hodge components, which is what makes the
+coniveau supremum finite and hence the definition well-behaved. -/
+theorem clayHodgeFaithful_component_vanishes_of_quasiIso {N d : Nat}
+    (X : SmoothProjectiveVariety N d) (h : clayHodgeFaithful_quasiIso_obligation)
+    (k p q : Nat) (hp : d < p) : hodgeComponent X k p q = ⊥ :=
+  hodgeComponent_eq_bot_of_obligation X h k p q hp
+
+/-- **The obligation cannot be quietly dropped.**  `F^p` is `⊤` exactly when every comparison image
+lands in the truncation's range; a zero comparison morphism therefore collapses the Hodge
+filtration to the indiscrete filtration at every `p`.  This is the machine-checked content of
+"the definition depends on which comparison morphism is supplied". -/
+theorem clayHodgeFaithful_filtration_sharpness {N d : Nat} (X : SmoothProjectiveVariety N d)
+    (k p : Nat) :
+    letI : Module ℂ (Hypercohomology X.topCat (holDeRhamComparison X).complex (k : ℤ)) :=
+      hypercohomologyModule ⊤ (holDeRhamComparison X).smul (k : ℤ)
+    letI : Module ℂ (Hypercohomology X.topCat
+        (stupidTrunc (holDeRhamComparison X).complex (p : ℤ)) (k : ℤ)) :=
+      hypercohomologyModule ⊤ ((holDeRhamComparison X).stupidTruncSmul (p : ℤ)) (k : ℤ)
+    hodgeFiltration X k p = ⊤ ↔
+      ∀ x : BettiC X.topCat (k : ℤ),
+        (holDeRhamComparison X).comparisonLinearMap (k : ℤ) x ∈
+          LinearMap.range ((holDeRhamComparison X).stupidTruncInclLinearMap (k : ℤ) (p : ℤ)) :=
+  filtration_sharpness (holDeRhamComparison X) (k : ℤ) (p : ℤ)
+
+
 /-- **The obligation this audit leaves open**: that some concrete variety has nontrivial rational
 cohomology.  Without it the hypothesis is vacuous for that variety, and this port cannot rule that out.
 Exposed as a first-class Prop so the gap is visible. -/
+
 def clayHodgeFaithful_bettiNontrivial_obligation : Prop := 
   bettiQ_nontrivial_obligation
 

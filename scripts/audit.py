@@ -26,7 +26,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LIB = os.path.join(ROOT, "HodgeStatement")
 
-EXPECTED_MODULES = 28
+EXPECTED_MODULES = 29
 UPSTREAM_SHA = {
     "ProjectiveVariety": "b140a5b70e78aa060d2703e954715300c24e558d3633fda1bd0884291b350be3",
     "HolomorphicDeRham": "0a446261ab7689d2591a8ba4a57442a32c7166e7a2dad24ec0b09072bff98df0",
@@ -159,6 +159,8 @@ EXTERNAL = {
     # Mathlib lemmas named in the prose when describing HOW something is proved.
     "iSup_le", "iSup_congr", "le_antisymm", "map_iSup", "map_inf", "iSup_pos",
     "le_iSup", "inf_comm", "conjSubmodule_conjSubmodule",
+    # Structure field names cited when describing where a definition reads from.
+    "toComplex", "complex", "smul", "comparisonLinearMap", "stupidTruncInclLinearMap",
 }
 known = set(decls) | set(lean_files) | EXTERNAL
 unresolved = sorted(c for c in cited if c not in known)

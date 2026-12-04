@@ -18,7 +18,7 @@ addition is listed in [`ADDITIONS.md`](ADDITIONS.md).
 | `HodgeStatement.BettiCohomology` | derived sheaf cohomology, hypercohomology, excision/restriction, conjugation, Hodge filtration |
 | `HodgeStatement.Statement` | `GeneralizedHodgeConjecture`, `OrdinaryHodgeConjecture` |
 | `HodgeStatement.SanityChecks` | non-vacuity: filtration decreasing and starting at `⊤`, `ℂℙ^0` has dimension 0 |
-| `HodgeStatement.` *(22 more)* | the structure theorems below |
+| `HodgeStatement.` *(23 more)* | the structure theorems below |
 | `HodgeStatement.Faithful` | the production entry point |
 
 The first five are upstream. The rest are ours.
@@ -26,7 +26,7 @@ The first five are upstream. The rest are ours.
 ## What the additions establish
 
 The upstream statement is faithful but says nothing about the **structure** of the objects in it.
-The 23 extra modules prove that the definitions behave as the textbook says they should — which is
+The 24 extra modules prove that the definitions behave as the textbook says they should — which is
 what makes the statement checkable by a reader rather than merely well-typed:
 
 **The Hodge side meets the textbook condition.**
@@ -102,7 +102,18 @@ coincidence rather than an assumption.
 
 ## What is *not* established
 
-Three gaps, named precisely rather than papered over:
+Four gaps, named precisely rather than papered over:
+
+0. `clayHodgeFaithful_quasiIso_obligation` — **the sharpest of the four, and until this commit it
+   was missing from this list.** `hodgeFiltration` is `filtrationSubmodule (holDeRhamComparison X) k p`,
+   and `filtrationSubmodule` reads `C.toComplex` and nothing else; `ComplexComparison` has four
+   fields and none of them says `toComplex` is a quasi-isomorphism. So the development proves that
+   *some* filtration behaves as the conjecture needs, not that this filtration *is* the Hodge
+   filtration. `filtration_sharpness` makes the dependency a theorem: `F^p = ⊤` exactly when every
+   comparison image lands in the truncation's range, so a zero comparison morphism flattens the
+   Hodge filtration to the indiscrete one. The gap is the holomorphic Poincaré lemma (plus
+   Dolbeault resolution and the Kähler harmonic projection); `EQUIVALENCE.md` §5 gives the paper
+   argument, and Mathlib has no complex manifold, no Hodge Laplacian, no elliptic-operator theory.
 
 1. `bettiQ_nontrivial_obligation` — nobody here computes `H^k` of a specific variety. Non-vacuity
    is argued structurally (filtration, inhabited domain), not by exhibiting nonzero cohomology.
