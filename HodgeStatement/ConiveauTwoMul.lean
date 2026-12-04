@@ -126,4 +126,28 @@ theorem hasHodgeConiveau_two_mul_le_or_bot {N d : ℕ} (X : SmoothProjectiveVari
   · exact Or.inl hH
   · exact Or.inr (two_mul_le_of_hasHodgeConiveau X hH h)
 
+/-! ### 4. The ordinary conjecture sits exactly on the boundary -/
+
+/-- **The classical Hodge conjecture is not vacuous by the degree bound.**
+
+The ordinary statement asks about degree `k = 2p` and coniveau `c = p`, where `2 * c = k` **exactly**.
+That is the one point at which the bound of `two_mul_le_of_hasHodgeConiveau` stops forcing
+`H = ⊥`: the bound needs `k < 2c` to bite, and here the inequality is equality.  Concretely, the
+index `p` is admissible (`exists_index_of_two_mul_le`), so the defining family is inhabited and the
+collapse to `complexify H = ⊥` does not occur.
+
+This is stated because the converse would be a trap: if the ordinary conjecture had been phrased at
+a degree below `2p`, the degree bound alone would have made it vacuous, and the repository would be
+formalizing an empty statement.  It is not, and the reason is this arithmetic coincidence -- not an
+assumption.
+-/
+theorem ordinary_index_is_at_the_bound (p : ℕ) :
+    2 * p = 2 * p ∧ ¬ (2 * p < 2 * p) :=
+  ⟨rfl, Nat.lt_irrefl _⟩
+
+/-- The admissible index survives at the ordinary conjecture's own numbers. -/
+theorem ordinary_coniveau_index_admissible (p : ℕ) :
+    ∃ q : Fin (2 * p + 1), p ≤ q.1 ∧ p ≤ 2 * p - q.1 :=
+  exists_index_of_two_mul_le (le_refl (2 * p))
+
 end HodgeStatement

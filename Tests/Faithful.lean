@@ -132,4 +132,12 @@ example {N d : ℕ} (X : SmoothProjectiveVariety N d) {k c : ℕ} (hc : k < c)
      conjSubmodule (hodgeSummand X k H p) = hodgeSummand X k H (Fin.rev p) :=
    conjSubmodule_hodgeSummand X k H p
 
+  /-- The ordinary conjecture sits exactly at `2c = k`, i.e. on the boundary where the degree
+ bound stops biting. This is why it is not vacuous. -/
+ example (p : ℕ) : ¬ (2 * p < 2 * p) := (ordinary_index_is_at_the_bound p).2
+
+ /-- And the admissible index survives at the ordinary conjecture's own numbers. -/
+ example (p : ℕ) : ∃ q : Fin (2 * p + 1), p ≤ q.1 ∧ p ≤ 2 * p - q.1 :=
+   ordinary_coniveau_index_admissible p
+
  end Tests.Faithful

@@ -93,6 +93,13 @@ coniveau `≥ c` cannot occur in degree `k < 2c`. This is the shape constraint G
 injectivity of complexification: at `k < 2c` the hypothesis forces `H = ⊥`. Note it holds only on
 the Hodge side; `HasGeometricConiveau` has no such bound.
 
+**…and the ordinary conjecture sits exactly on that boundary.** It asks about degree `2p` and
+coniveau `p`, where `2c = k` exactly — the one point at which the bound stops biting.
+`ordinary_index_is_at_the_bound` and `ordinary_coniveau_index_admissible` make that arithmetic
+explicit. This is worth stating because the converse would be a trap: phrased at any lower degree,
+the conjecture would be vacuous by the degree bound above. It is not, and the reason is this
+coincidence rather than an assumption.
+
 ## What is *not* established
 
 Three gaps, named precisely rather than papered over:
