@@ -1,63 +1,97 @@
 # AI_CONTEXT
 
-## 当前进度
+## 当前进度（2026-12-05 02:20）
 
-新仓库 `G:/HodgeWeave/hodge-faithful` 已搭好骨架，全部 25 个源码模块就位，**尚未编译验证**，
-因为 4.36 的 Mathlib 还在本机构建中。
+仓库 `G:/HodgeWeave/hodge-faithful` 已完整构建、验证、推送，云端 CI 全绿。**三条缺口中的第三条
+（空开集限制为零）本轮已证成**，不再是缺口。
 
-## 已完成并验证
+实测状态（Mathlib fc4f59e / Lean v4.36.0）：
 
-- 上游 5 文件逐个 sha256 与 `hodge-computer/statement@f65f5af` 一致（`ProjectiveVariety`
-  b140a5b7 / `HolomorphicDeRham` 0a446261 / `BettiCohomology` b7b11440 / `Statement` 813126ee /
-  `SanityChecks` 08f134ef）。审计脚本把这份哈希写死，改动会失败。
-- 19 个结构模块从 4.31 移植版转换：去掉 `module` 头、`public import`、`@[expose] public section`，
-  去掉三类 4.31 兼容 hack（`backward.defeqAttrib.useBackward`、
-  `backward.isDefEq.respectTransparency`、`attribute [local reducible] TopCat.Sheaf`），
-  模块路径 `Vendored.Hodge.` → `HodgeStatement.`。逐一核对无残留。
-- 删掉 `@[expose] public section` 后发现 17 个文件留下孤立 `end`（section 的配对结尾），已全部移除；
-  复核后 namespace/end 平衡。**这是没跑过一次构建前纯文本阶段就能抓到的错误**，靠的是 EOF 前的
-  `end` 计数，不是靠编译。
-- `CycleClassPinned.lean` 从 4.31 版继承了 26 处 `\`` 转义反引号（我早期写入时的产物），已清除。
-- `imports` 全解析：本地 0 未解析；39 条 Mathlib import 在 4.36 源码树里 0 缺失。
-- `scripts/audit.py` 跑过 `exit 0`，8 项检查全 PASS（此前有 8 次失败，逐一修）。
+```
+lake build                       6958 jobs, exit 0
+lake build Tests                 exit 0
+axiom audit (9 theorems)         仅 {propext, Classical.choice, Quot.sound}
+scripts/audit.py                 10 checks, 0 failures, 0 skipped, 342 decls, 30 modules
+scripts/mutation_test.py         10 mutations, 10 fired, 0 missed
+云端 CI                         6525087 success
+```
 
-## 当前阻塞
+远端：https://github.com/Soodok/HodgeStatement，head = 6525087。
 
-**Mathlib 4.36 未编译完。** `/g/HodgeWeave/mathlib-mirror/mathlib4` 是 fc4f59e（正是本仓库 pin），
-后台在跑 `lake build Mathlib`，进度约 5000/18256（olean 约 2100）。预计数小时。
+## 尚未闭合的缺口（剩 2 条，都是真基础设施缺口）
 
-离线 cache 不可用：`mathlib4.cache.lean-lang.org` 三个 URL 全 404 / 连接失败；GitHub release 对
-fc4f59e 也无 asset。只能源码编译。
+1. **`clayHodgeFaithful_quasiIso_obligation`（最锐）** — `ComplexComparison` 的四个字段里没有
+   `QuasiIso toComplex`；`hodgeFiltration` 只读 `C.toComplex`。所以本仓库证明的是「某个滤过」
+   满足猜想所需，而不是「这个滤过就是 Hodge 滤过」。`filtration_sharpness` 把这条依赖做成了
+   定理：`F^p = ⊤` 等价于每个 comparison 像都落在截断的 range 里，故零态射会把滤过压成离散
+   滤过。缺口实质是全纯 Poincaré 引理 + Dolbeault 消解 + Kähler 调和投影；Mathlib 无 complex
+   manifold、无 Hodge Laplacian、无椭圆算子理论。见 `HodgeStatement/FaithfulnessObligation.lean`。
+2. **`bettiQ_nontrivial_obligation`** — 无人算过具体簇的 `H^k`，非空真只能结构性论证。
+3. **几何 Gysin 类** — 需 cup-product、proper pushforward、Betti 上同调的 cycle-class 构造。
+   附注：`HasExt (AbSheaf X)` 探针 `failed to synthesize`，因为 Mathlib 在
+   `CategoryTheory/Sites` 下几乎没有 `EnoughInjectives`。cup product 不是接线活。
 
-依赖拉取曾连续失败，根因已定：git 全局配置 `url.https://ghproxy.imciel.com/https://github.com.insteadOf`
-把 github 重写到被限流的代理。修法是 `GIT_CONFIG_GLOBAL=/g/HodgeWeave/.gitconfig_clean`（空文件）。
-直连 git/gh 正常。
+## 本轮（2026-12-05）关闭的缺口：空开集限制为零
 
-## 待办（按顺序）
+`HodgeStatement/EmptyOpenVanishing.lean`（新模块，10 条声明）。论证链条：
 
-1. Mathlib 编译完 → 在 `hodge-faithful` 里 `lake build`，逐个修 4.36 下的真实错误。
-   预期会有一些：4.31→4.36 的定义可归约性变好，原先被 hack 掩盖的 `rfl` 可能改为直接通过，
-   但也可能有个别证明依赖了旧行为。**未验证，不能假设零错误。**
-2. 跑 `Tests/Faithful.lean`；跑 `scripts/audit.py` 的负向/正向双探针。
-3. `#print axioms` 审计 9 条关键定理。
-4. 建 GitHub 仓库（gh token 有 repo 权限），推 main。
-5. 关闭 lean-dojo PR #14 并在该 PR 留言指向新仓库。
+1. `Opens.grothendieckTopology` 的定义是「筛 S 覆盖 U ⟺ U 的每个点都落在 S 的某个成员里」。
+   `U = ⊥` 没有点，于是**每个筛都覆盖 ⊥**，包括空筛（`bot_sieve_mem`）。
+2. 层在空筛处的层条件是空族、故相容、故合并元唯一，于是
+   `Subsingleton ((S.obj ⋙ forget).obj (op ⊥))`（`subsingleton_sections_bot`）。
+3. 两个伴随串起来（层化 `presheafToSheaf ⊣ sheafToPresheaf`，以及沿 `yoneda.obj ⊥` 加权的
+   自由-遗忘伴随 `AddCommGrpCat.free ⊣ forget`），再加 Yoneda，把 `freeZ X ⊥ ⟶ S` 识别成
+   第 2 步那个 subsingleton（`hom_freeZ_bot_equiv` / `subsingleton_hom_freeZ_bot`）。
+4. 取 `S := freeZ X ⊥`：恒等态射等于零态射，正是 `IsZero.iff_id_eq_zero`，得
+   `IsZero (freeZ X ⊥)`（`freeZ_bot_isZero`）。
+5. 于是 `HypercohomologyOn X ⊥ K k` 是**从零对象出发**的 hom 空间，故 subsingleton
+   （`subsingleton_hypercohomologyOn_bot`），于是 `bettiQRestrict X ⊥ k = 0`
+   （`bettiQRestrict_bot_eq_zero`），于是两条 obligation 定理都成立。
+
+接线：`clayHodgeFaithful_emptyRestriction_holds`（obligation 变成定理）、
+`clayHodgeFaithful_zero_of_pure`（**coniveau 0 现在只需要纯度，该分支不再有任何未供给前提**）。
+README 缺口表从 4 条变 3 条，关掉的那条划掉并写证法梗概。
+
+## 待办（按价值排序）
+
+1. `clayHodgeFaithful_quasiIso_obligation` 是本仓库现在**唯一**的语义忠实性缺口，也是最难的一条。
+   要动它等于要造 complex manifold + Dolbeault + 椭圆算子理论，属于新建数学基础设施，不是接线。
+2. `bettiQ_nontrivial_obligation`：需要具体算一个簇的上同调。最省的一条可能是 `CP 1`（曲线），
+   但那需要 singular cohomology 的 cup product 或 Čech 计算，Mathlib 里同样缺。
+3. 度数界与 2c 范围已经做到头了（`ConiveauTwoMul`）；再往前需要 `k ≥ 2c` 时的**正向**结论，
+   而那是猜想本身的内容，不是形式化能补的。
 
 ## 关键文件路径
 
-- 新仓库：`G:/HodgeWeave/hodge-faithful/`
+- 仓库：`G:/HodgeWeave/hodge-faithful/`
+- 本轮新模块：`HodgeStatement/EmptyOpenVanishing.lean`（关闭第三条缺口）
+- 上一轮新模块：`HodgeStatement/FaithfulnessObligation.lean`（把 quasiIso 提升为一等缺口）
+- 入口：`HodgeStatement/Faithful.lean`（命名空间是 `HodgeStatement.Faithful`，**不在** `HodgeStatement` 下）
 - 上游基准：`G:/HodgeWeave/.upstream_audit/statement/`（f65f5af，干净工作树）
-- 4.36 Mathlib 源码+构建：`G:/HodgeWeave/mathlib-mirror/mathlib4/`
-- 构建日志：`G:/HodgeWeave/.m436c.log`
-- 旧的 4.31 移植版（PR #14 的来源）：`G:/HodgeWeave/proofmesh-dsh-swarm/millennium/`
 - 干净 git 配置：`G:/HodgeWeave/.gitconfig_clean`（空文件，去掉 ghproxy 重写）
+- 审计：`scripts/audit.py`；变异：`scripts/mutation_test.py`；公理：`scripts/axiom_audit.py`
 
-## 判断记录（非事实，供后续参考）
+## 本轮自己踩的坑（都有工具证据，不是事后回忆）
 
-- 升 4.36 而不是继续 4.31 patch：4 个 shim 在 4.36 全部不需要（`Topology/Algebra/Projectivization`
-  存在、`LinearAlgebra/Alternating/Basic` 有 `IsAddApply`/`IsSMulApply` 实例、
-  `MvPolynomial/Homogeneous` 有 `eval_smul`、`StupidTrunc` 是完整 319 行），三类 hack 也都不需要。
-  这是升级的真实收益，不是版本洁癖。
+1. **docstring 插进 docstring，第 5 次**。锚点字符串在注释里也出现。已改为按**行号索引**整体搬移，
+   不再用字符串替换定位。这是本项目最高频的自伤模式，写进铁律。
+2. `Presheaf.IsSheaf` **不是**类型层面的层谓词。类型版是 `Presieve.IsSheaf`，桥梁是
+   根命名空间里的 `isSheaf_iff_isSheaf_of_type`（不是 `Presheaf.isSheaf_iff_isSheaf_of_type`，
+   也不是 `Presieve.` 前缀）。指错了会静默地拿不到层条件。
+3. `DerivedCategory.singleFunctor` 在这里拿不到可用的 `PreservesZeroMorphisms` 实例，
+   `Functor.map_isZero` 用不上；改用 `IsZero.of_iso` 搬运，或干脆绕开它（最终版连
+   `singleFunctorIsoCompQ` 都不需要）。
+4. 局部 `haveI := abelianAbSheaf X` 会**扰乱** `HasDerivedCategory` 的实例搜索（报
+   `Abelian` 对不上），删掉它反而通过。
+5. `Nat`-degree 的 `bettiQRestrict` 与 `Int`-degree 的两条 obligation 措辞不同，
+   `empty_complement_restriction_is_zero_holds`（Nat + complOpen）不能直接给
+   `restriction_from_empty_is_zero_obligation`（Int + ⊥），必须各用各的定理。
+5. 提交时把 19 个探针文件一起推上去了，下一个提交 `6525087` 清理掉。
+   `scripts/audit.py` 只用 `Probes/Negative.lean` 与 `Probes/Positive.lean`，那两个保留。
+
+---
+
+（以下为历史记录，保留原文，未删改）
 
 ## 2026-12-04 14:41 追加（骨架完成，等构建）
 
