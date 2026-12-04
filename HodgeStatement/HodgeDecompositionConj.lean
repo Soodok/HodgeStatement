@@ -114,4 +114,22 @@ theorem conjSubmodule_complexify_of_isHodgeSubstructure {N d : ℕ}
   rw [h]
   exact conjSubmodule_hodgePart X k H
 
+/-! ### 5. Inside a sub-Hodge structure, the pieces pair up -/
+
+/-- **Within a rational sub-Hodge structure, the `(p,q)` piece is the conjugate of the `(q,p)`
+piece.**
+
+`hodgeComponent_swap` is a statement about the ambient components.  Once `H` is known to be a
+sub-Hodge structure its complexification is conjugation-invariant
+(`conjSubmodule_complexify_of_isHodgeSubstructure`), and that is what makes the intersection with
+`H_ℂ` inherit the swap.  Without the substructure hypothesis the two sides differ: the conjugated
+piece is `H_ℂ^c ⊓ H^{q,p}`, not `H_ℂ ⊓ H^{q,p}`. -/
+theorem conjSubmodule_complexify_inf_hodgeComponent {N d : ℕ}
+    (X : SmoothProjectiveVariety N d) (k : ℕ)
+    {H : Submodule ℚ (BettiQ X.topCat k)} (hH : IsHodgeSubstructure X k H) (p q : ℕ) :
+    conjSubmodule (complexify H ⊓ hodgeComponent X k p q)
+      = complexify H ⊓ hodgeComponent X k q p := by
+  rw [conjSubmodule_map_inf, conjSubmodule_hodgeComponent]
+  rw [conjSubmodule_complexify_of_isHodgeSubstructure X k hH]
+
 end HodgeStatement

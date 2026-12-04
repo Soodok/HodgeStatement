@@ -140,4 +140,11 @@ example {N d : ℕ} (X : SmoothProjectiveVariety N d) {k c : ℕ} (hc : k < c)
  example (p : ℕ) : ∃ q : Fin (2 * p + 1), p ≤ q.1 ∧ p ≤ 2 * p - q.1 :=
    ordinary_coniveau_index_admissible p
 
+  /-- Inside a sub-Hodge structure, the (p,q) and (q,p) pieces are conjugate. -/
+ example {N d : ℕ} (X : SmoothProjectiveVariety N d) (k p q : ℕ)
+     {H : Submodule ℚ (BettiQ X.topCat k)} (hH : IsHodgeSubstructure X k H) :
+     conjSubmodule (complexify H ⊓ hodgeComponent X k p q)
+       = complexify H ⊓ hodgeComponent X k q p :=
+   conjSubmodule_complexify_inf_hodgeComponent X k hH p q
+
  end Tests.Faithful
