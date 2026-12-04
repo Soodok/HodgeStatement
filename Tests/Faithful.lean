@@ -166,4 +166,17 @@ example {N d : ℕ} (X : SmoothProjectiveVariety N d) {k c : ℕ} (hc : k < c)
        _root_.Opens.grothendieckTopology X (⊤ : TopologicalSpace.Opens X) :=
    clayHodgeFaithful_emptyCoverContrast
 
+
+ /-- `H_ℂ` is conjugation-invariant for EVERY rational subspace, with no substructure hypothesis. -/
+ example {N d : ℕ} (X : SmoothProjectiveVariety N d) (k : ℕ)
+     (H : Submodule ℚ (BettiQ X.topCat k)) :
+     conjSubmodule (complexify H) = complexify H :=
+   clayHodgeFaithful_complexify_conj X k H
+
+ /-- And the `(p,q)` piece inside `H_ℂ` swaps to `(q,p)` with no hypothesis at all. -/
+ example {N d : ℕ} (X : SmoothProjectiveVariety N d) (k p q : ℕ)
+     (H : Submodule ℚ (BettiQ X.topCat k)) :
+     conjSubmodule (complexify H ⊓ hodgeComponent X k p q)
+       = complexify H ⊓ hodgeComponent X k q p :=
+   clayHodgeFaithful_component_conj_inf X k H p q
  end Tests.Faithful

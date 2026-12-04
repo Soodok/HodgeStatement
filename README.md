@@ -87,6 +87,18 @@ the `(k-p)`-th one. So the invariance is a reindexing by `Fin.rev`, proved by `l
 cost are recorded in the module docstring. Consequence: every rational sub-Hodge structure has
 conjugation-invariant complexification (`conjSubmodule_complexify_of_isHodgeSubstructure`).
 
+
+**And the invariance is unconditional — the substructure hypothesis was never needed.**
+`conjSubmodule_complexify` (in `BettiCohomology`, next to `conjSubmodule`) proves
+`conjSubmodule (complexify H) = complexify H` for *every* rational `H`, because each generator
+`bettiToComplex x` with `x` rational is fixed by conjugation. The earlier
+`conjSubmodule_complexify_of_isHodgeSubstructure` derived the same equation from
+`IsHodgeSubstructure`; that route proves a weaker statement than what holds and made the hypothesis
+look load-bearing. Consequence worth stating plainly: a docstring in this repository used to claim
+that without the substructure hypothesis the conjugated intersection would be `H_ℂ^c ⊓ H^{q,p}`
+rather than `H_ℂ ⊓ H^{q,p}`. It is not — `H_ℂ^c = H_ℂ` always — and
+`conjSubmodule_complexify_inf_hodgeComponent'` now proves the intersection swaps with no
+hypothesis. The false claim is recorded in the docstring rather than deleted.
 **The degree bound.** `two_mul_le_of_hasHodgeConiveau`: a **nonzero** rational subspace of Hodge
 coniveau `≥ c` cannot occur in degree `k < 2c`. This is the shape constraint Grothendieck records
 — the Hodge coniveau of a class in `H^k` is at most `k / 2`. It follows from the collapse above plus

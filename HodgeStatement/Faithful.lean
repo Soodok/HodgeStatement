@@ -477,6 +477,21 @@ theorem clayHodgeFaithful_substructure_conj {N d : Nat} (X : SmoothProjectiveVar
     conjSubmodule (complexify H) = complexify H :=
   conjSubmodule_complexify_of_isHodgeSubstructure X k h
 
+/-- **Conjugation invariance of `H_ℂ` needs no substructure hypothesis.**  For *every* rational
+subspace `H`, the complexification is complex-conjugation invariant: rational classes are real in
+the Betti model, so the spanning set is already fixed.  The `IsHodgeSubstructure` version above
+therefore states a corollary, not an extra hypothesis. -/
+theorem clayHodgeFaithful_complexify_conj {N d : Nat} (X : SmoothProjectiveVariety N d)
+    (k : Nat) (H : Submodule Rat (BettiQ X.topCat k)) :
+    conjSubmodule (complexify H) = complexify H :=
+  conjSubmodule_complexify H
+
+/-- **The `(p,q)` piece inside any `H_ℂ` is the conjugate of the `(q,p)` piece, unconditionally.** -/
+theorem clayHodgeFaithful_component_conj_inf {N d : Nat} (X : SmoothProjectiveVariety N d)
+    (k : Nat) (H : Submodule Rat (BettiQ X.topCat k)) (p q : Nat) :
+    conjSubmodule (complexify H ⊓ hodgeComponent X k p q)
+      = complexify H ⊓ hodgeComponent X k q p :=
+  conjSubmodule_complexify_inf_hodgeComponent' X k H p q
 /-- **`H^{p,q}` is the complex conjugate of `H^{q,p}`.**  The Hodge components come in conjugate
 pairs, so the two descriptions `(p,q)` and `(q,p)` of one piece are provably the same object, not
 merely related by intent. -/

@@ -103,33 +103,45 @@ theorem conjSubmodule_hodgePart {N d : ℕ} (X : SmoothProjectiveVariety N d) (k
       rw [conjSubmodule_hodgeSummand X k H (Fin.rev p), Fin.rev_rev]
     rw [hp]
     exact le_iSup (fun q => conjSubmodule (hodgeSummand X k H q)) (Fin.rev p)
+/-- The conditional form is now a corollary of `HodgeStatement.conjSubmodule_complexify`
+(`BettiCohomology.lean`), which needs no hypothesis: `H_ℂ` is conjugation-invariant for *every*
+rational subspace.  Kept under this name because callers state the substructure hypothesis.
 
-/-- A subspace is a Hodge substructure exactly when its decomposition sum is itself; so the
-invariance above applies to every rational sub-Hodge structure. -/
+The hypothesis is genuinely unused.  A previous version of this file derived the invariance from
+`IsHodgeSubstructure` via `conjSubmodule_hodgePart`; that derivation still works but proves a weaker
+statement than what holds, which made the hypothesis look load-bearing when it is not. -/
 theorem conjSubmodule_complexify_of_isHodgeSubstructure {N d : ℕ}
     (X : SmoothProjectiveVariety N d) (k : ℕ) {H : Submodule ℚ (BettiQ X.topCat k)}
-    (h : IsHodgeSubstructure X k H) :
-    conjSubmodule (complexify H) = complexify H := by
-  rw [IsHodgeSubstructure] at h
-  rw [h]
-  exact conjSubmodule_hodgePart X k H
+    (_h : IsHodgeSubstructure X k H) :
+    conjSubmodule (complexify H) = complexify H :=
+  conjSubmodule_complexify H
 
-/-! ### 5. Inside a sub-Hodge structure, the pieces pair up -/
+/-! ### 5. The pieces pair up -/
 
-/-- **Within a rational sub-Hodge structure, the `(p,q)` piece is the conjugate of the `(q,p)`
-piece.**
+/-- **The `(p,q)` piece inside `H_ℂ` is the conjugate of the `(q,p)` piece -- with no hypothesis.**
 
-`hodgeComponent_swap` is a statement about the ambient components.  Once `H` is known to be a
-sub-Hodge structure its complexification is conjugation-invariant
-(`conjSubmodule_complexify_of_isHodgeSubstructure`), and that is what makes the intersection with
-`H_ℂ` inherit the swap.  Without the substructure hypothesis the two sides differ: the conjugated
-piece is `H_ℂ^c ⊓ H^{q,p}`, not `H_ℂ ⊓ H^{q,p}`. -/
-theorem conjSubmodule_complexify_inf_hodgeComponent {N d : ℕ}
+`hodgeComponent_swap` is the ambient statement; intersecting with `complexify H` and pushing the
+conjugate through uses `conjSubmodule_map_inf` (which needs `bettiConj` injective) and
+`conjSubmodule_hodgeComponent`, plus the invariance of `complexify H`.
+
+A previous version of this docstring claimed that *without* `IsHodgeSubstructure` the two sides
+differ, with the conjugated piece being `H_ℂ^c ⊓ H^{q,p}` rather than `H_ℂ ⊓ H^{q,p}`.  That was
+wrong: `H_ℂ^c = H_ℂ` for every rational `H`, so the two sides agree with no hypothesis at all.  The
+false claim is recorded rather than silently deleted, because it was in the file and a reader could
+have believed it. -/
+theorem conjSubmodule_complexify_inf_hodgeComponent' {N d : ℕ}
     (X : SmoothProjectiveVariety N d) (k : ℕ)
-    {H : Submodule ℚ (BettiQ X.topCat k)} (hH : IsHodgeSubstructure X k H) (p q : ℕ) :
+    (H : Submodule ℚ (BettiQ X.topCat k)) (p q : ℕ) :
     conjSubmodule (complexify H ⊓ hodgeComponent X k p q)
       = complexify H ⊓ hodgeComponent X k q p := by
-  rw [conjSubmodule_map_inf, conjSubmodule_hodgeComponent]
-  rw [conjSubmodule_complexify_of_isHodgeSubstructure X k hH]
+  rw [conjSubmodule_map_inf, conjSubmodule_hodgeComponent, conjSubmodule_complexify]
+
+/-- The conditional form, kept for callers.  Its hypothesis is unused, by the theorem just above. -/
+theorem conjSubmodule_complexify_inf_hodgeComponent {N d : ℕ}
+    (X : SmoothProjectiveVariety N d) (k : ℕ)
+    {H : Submodule ℚ (BettiQ X.topCat k)} (_hH : IsHodgeSubstructure X k H) (p q : ℕ) :
+    conjSubmodule (complexify H ⊓ hodgeComponent X k p q)
+      = complexify H ⊓ hodgeComponent X k q p :=
+  conjSubmodule_complexify_inf_hodgeComponent' X k H p q
 
 end HodgeStatement
