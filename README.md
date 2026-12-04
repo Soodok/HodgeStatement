@@ -18,7 +18,7 @@ addition is listed in [`ADDITIONS.md`](ADDITIONS.md).
 | `HodgeStatement.BettiCohomology` | derived sheaf cohomology, hypercohomology, excision/restriction, conjugation, Hodge filtration |
 | `HodgeStatement.Statement` | `GeneralizedHodgeConjecture`, `OrdinaryHodgeConjecture` |
 | `HodgeStatement.SanityChecks` | non-vacuity: filtration decreasing and starting at `⊤`, `ℂℙ^0` has dimension 0 |
-| `HodgeStatement.` *(23 more)* | the structure theorems below |
+| `HodgeStatement.` *(24 more)* | the structure theorems below |
 | `HodgeStatement.Faithful` | the production entry point |
 
 The first five are upstream. The rest are ours.
@@ -26,7 +26,7 @@ The first five are upstream. The rest are ours.
 ## What the additions establish
 
 The upstream statement is faithful but says nothing about the **structure** of the objects in it.
-The 24 extra modules prove that the definitions behave as the textbook says they should — which is
+The 25 extra modules prove that the definitions behave as the textbook says they should — which is
 what makes the statement checkable by a reader rather than merely well-typed:
 
 **The Hodge side meets the textbook condition.**
@@ -102,9 +102,9 @@ coincidence rather than an assumption.
 
 ## What is *not* established
 
-Four gaps, named precisely rather than papered over:
+Three open gaps, named precisely rather than papered over (one more was closed this commit):
 
-0. `clayHodgeFaithful_quasiIso_obligation` — **the sharpest of the four, and until this commit it
+1. `clayHodgeFaithful_quasiIso_obligation` — **the sharpest of these, and until the previous commit it
    was missing from this list.** `hodgeFiltration` is `filtrationSubmodule (holDeRhamComparison X) k p`,
    and `filtrationSubmodule` reads `C.toComplex` and nothing else; `ComplexComparison` has four
    fields and none of them says `toComplex` is a quasi-isomorphism. So the development proves that
@@ -115,11 +115,15 @@ Four gaps, named precisely rather than papered over:
    Dolbeault resolution and the Kähler harmonic projection); `EQUIVALENCE.md` §5 gives the paper
    argument, and Mathlib has no complex manifold, no Hodge Laplacian, no elliptic-operator theory.
 
-1. `bettiQ_nontrivial_obligation` — nobody here computes `H^k` of a specific variety. Non-vacuity
+2. ~~`restriction_from_empty_is_zero_obligation` — the last step needs `freeZ X ⊥` to be a zero
+   object, i.e. a colimit over an empty cover. Mathlib has no `IsZero (freeZ …)`.~~ **Closed** in
+   `HodgeStatement/EmptyOpenVanishing.lean`: every sieve covers `⊥` vacuously, so a sheaf has a
+   subsingleton section set there (via `isSheaf_iff_isSheaf_of_type` and the empty presieve), which
+   after sheafification plus the free–forget adjunction makes `Hom(ℤ_⊥, S)` a subsingleton; taking
+   `S := ℤ_⊥` gives `𝟙 = 0`, i.e. `IsZero (freeZ X ⊥)`.  So coniveau zero needs purity alone.
+3. `bettiQ_nontrivial_obligation` — nobody here computes `H^k` of a specific variety. Non-vacuity
    is argued structurally (filtration, inhabited domain), not by exhibiting nonzero cohomology.
-2. `restriction_from_empty_is_zero_obligation` — the last step needs `freeZ X ⊥` to be a zero
-   object, i.e. a colimit over an empty cover. Mathlib has no `IsZero (freeZ …)`.
-3. **No geometric Gysin class.** Constructing it needs cup-product, proper pushforward, and a
+4. **No geometric Gysin class.** Constructing it needs cup-product, proper pushforward, and a
    cycle-class construction in Betti cohomology. None of that exists in this dependency cone.
 
 ## Verification

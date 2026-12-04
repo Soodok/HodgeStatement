@@ -27,6 +27,7 @@ import HodgeStatement.HodgeDecompositionConj
 import HodgeStatement.OrdinarySingleClass
 import HodgeStatement.DomainInhabited
 import HodgeStatement.FaithfulnessObligation
+import HodgeStatement.EmptyOpenVanishing
 
 /-!
 # The faithful Hodge statement, in the repository's namespace
@@ -410,6 +411,20 @@ open is zero.  This is not `True`-valued: `bettiQRestrict` is `singleFunctor.map
 zero would have to come from `freeZ X ⊥` being a zero object. -/
 def clayHodgeFaithful_emptyRestriction_obligation : Prop := 
   restriction_from_empty_is_zero_obligation
+
+/-- **Gap three closed.**  The empty-open restriction vanishes, unconditionally: the free
+abelian sheaf on the empty open is a zero object, so hypercohomology over it is trivial in every
+degree.  This discharges the obligation on this branch rather than assuming it. -/
+theorem clayHodgeFaithful_emptyRestriction_holds :
+    clayHodgeFaithful_emptyRestriction_obligation :=
+  restriction_from_empty_is_zero_obligation_holds
+
+/-- Consequently the coniveau-zero case needs purity alone: no open obligation remains there. -/
+theorem clayHodgeFaithful_zero_of_pure {N d : ℕ} (X : SmoothProjectiveVariety N d)
+    (hX : zariskiDim X.carrier ≤ (d : WithBot ℕ∞)) (k : ℕ)
+    (H : Submodule ℚ (BettiQ X.topCat k)) (h : HasHodgeConiveau X k 0 H) :
+    HasGeometricConiveau X k 0 H :=
+  clayHodgeFaithful_zero_of_dim_le X hX empty_complement_restriction_is_zero_holds k H h
 
 /-- The original coniveau-zero obligation follows from the canonical one. -/
 theorem clayHodgeFaithful_emptyComplement_of_empty

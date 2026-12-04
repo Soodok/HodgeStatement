@@ -147,4 +147,15 @@ example {N d : ℕ} (X : SmoothProjectiveVariety N d) {k c : ℕ} (hc : k < c)
        = complexify H ⊓ hodgeComponent X k q p :=
    conjSubmodule_complexify_inf_hodgeComponent X k hH p q
 
+ /-- Gap three is closed: the empty-open restriction vanishes unconditionally. -/
+ example : clayHodgeFaithful_emptyRestriction_obligation :=
+   clayHodgeFaithful_emptyRestriction_holds
+
+ /-- And coniveau zero now needs purity alone. -/
+ example {N d : ℕ} (X : SmoothProjectiveVariety N d)
+     (hX : zariskiDim X.carrier ≤ (d : WithBot ℕ∞)) (k : ℕ)
+     (H : Submodule ℚ (BettiQ X.topCat k)) (h : HasHodgeConiveau X k 0 H) :
+     HasGeometricConiveau X k 0 H :=
+   clayHodgeFaithful_zero_of_pure X hX k H h
+
  end Tests.Faithful
