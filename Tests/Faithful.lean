@@ -179,4 +179,16 @@ example {N d : ℕ} (X : SmoothProjectiveVariety N d) {k c : ℕ} (hc : k < c)
      conjSubmodule (complexify H ⊓ hodgeComponent X k p q)
        = complexify H ⊓ hodgeComponent X k q p :=
    clayHodgeFaithful_component_conj_inf X k H p q
+
+ /-- Complexification commutes with suprema of any size, not only binary joins. -/
+ example {N d : ℕ} (X : SmoothProjectiveVariety N d) (k : ℕ) {ι : Type*}
+     (H : ι → Submodule ℚ (BettiQ X.topCat k)) :
+     complexify (⨆ i, H i) = ⨆ i, complexify (H i) :=
+   clayHodgeFaithful_complexify_iSup X k H
+
+ /-- And with a set-indexed supremum, i.e. over all admissible subspaces at once. -/
+ example {N d : ℕ} (X : SmoothProjectiveVariety N d) (k : ℕ)
+     (S : Set (Submodule ℚ (BettiQ X.topCat k))) :
+     complexify (sSup S) = ⨆ (P : S), complexify (P : Submodule ℚ (BettiQ X.topCat k)) :=
+   clayHodgeFaithful_complexify_sSup X k S
  end Tests.Faithful

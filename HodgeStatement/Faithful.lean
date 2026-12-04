@@ -22,6 +22,7 @@ import HodgeStatement.ConiveauMeet
 import HodgeStatement.HodgeComponentVanishing
 import HodgeStatement.ConiveauUnconditional
 import HodgeStatement.ConiveauTwoMul
+import HodgeStatement.ConiveauClosure
 import HodgeStatement.HodgeComponentSwap
 import HodgeStatement.HodgeDecompositionConj
 import HodgeStatement.OrdinarySingleClass
@@ -485,6 +486,20 @@ theorem clayHodgeFaithful_complexify_conj {N d : Nat} (X : SmoothProjectiveVarie
     (k : Nat) (H : Submodule Rat (BettiQ X.topCat k)) :
     conjSubmodule (complexify H) = complexify H :=
   conjSubmodule_complexify H
+
+/-- **Complexification commutes with suprema of any size**, not just binary joins.  This is what
+makes the family of subspaces of Hodge coniveau `≥ c` closed under arbitrary suprema, and hence
+what a coniveau *filtration* (a greatest element per level) would need. -/
+theorem clayHodgeFaithful_complexify_iSup {N d : Nat} (X : SmoothProjectiveVariety N d) (k : Nat)
+    {ι : Type*} (H : ι → Submodule Rat (BettiQ X.topCat k)) :
+    complexify (⨆ i, H i) = ⨆ i, complexify (H i) :=
+  complexify_iSup X k H
+
+/-- Set-indexed form: the supremum over *all* admissible subspaces at once. -/
+theorem clayHodgeFaithful_complexify_sSup {N d : Nat} (X : SmoothProjectiveVariety N d) (k : Nat)
+    (S : Set (Submodule Rat (BettiQ X.topCat k))) :
+    complexify (sSup S) = ⨆ (P : S), complexify (P : Submodule Rat (BettiQ X.topCat k)) :=
+  complexify_sSup X k S
 
 /-- **The `(p,q)` piece inside any `H_ℂ` is the conjugate of the `(q,p)` piece, unconditionally.** -/
 theorem clayHodgeFaithful_component_conj_inf {N d : Nat} (X : SmoothProjectiveVariety N d)

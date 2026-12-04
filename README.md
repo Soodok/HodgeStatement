@@ -18,7 +18,7 @@ addition is listed in [`ADDITIONS.md`](ADDITIONS.md).
 | `HodgeStatement.BettiCohomology` | derived sheaf cohomology, hypercohomology, excision/restriction, conjugation, Hodge filtration |
 | `HodgeStatement.Statement` | `GeneralizedHodgeConjecture`, `OrdinaryHodgeConjecture` |
 | `HodgeStatement.SanityChecks` | non-vacuity: filtration decreasing and starting at `⊤`, `ℂℙ^0` has dimension 0 |
-| `HodgeStatement.` *(24 more)* | the structure theorems below |
+| `HodgeStatement.` *(25 more)* | the structure theorems below |
 | `HodgeStatement.Faithful` | the production entry point |
 
 The first five are upstream. The rest are ours.
@@ -26,7 +26,7 @@ The first five are upstream. The rest are ours.
 ## What the additions establish
 
 The upstream statement is faithful but says nothing about the **structure** of the objects in it.
-The 25 extra modules prove that the definitions behave as the textbook says they should — which is
+The 26 extra modules prove that the definitions behave as the textbook says they should — which is
 what makes the statement checkable by a reader rather than merely well-typed:
 
 **The Hodge side meets the textbook condition.**
@@ -99,6 +99,15 @@ that without the substructure hypothesis the conjugated intersection would be `H
 rather than `H_ℂ ⊓ H^{q,p}`. It is not — `H_ℂ^c = H_ℂ` always — and
 `conjSubmodule_complexify_inf_hodgeComponent'` now proves the intersection swaps with no
 hypothesis. The false claim is recorded in the docstring rather than deleted.
+**Complexification commutes with suprema of any size.** `complexify_iSup`. `ConiveauLattice` gives
+the binary case; the general case is genuinely different, because `Submodule.coe_sup` (the coercion of
+a binary join is the pointwise *sum*) has no arbitrary-family analogue -- what one gets instead is
+`Submodule.iSup_eq_span`, the ℚ-span of the *union*. So the proof has to run `span_induction` over
+that union, and the step with content is `span_image_span`: the ℂ-span of the image of a ℚ-span is
+the ℂ-span of the image, where ℚ-coefficients become ℂ-coefficients via `algebraMap ℚ ℂ`. Also in
+set-indexed form (`complexify_sSup`). This is what a coniveau *filtration* would need: a greatest
+element at each level requires suprema over whole families of admissible subspaces, not pairs.
+
 **The degree bound.** `two_mul_le_of_hasHodgeConiveau`: a **nonzero** rational subspace of Hodge
 coniveau `≥ c` cannot occur in degree `k < 2c`. This is the shape constraint Grothendieck records
 — the Hodge coniveau of a class in `H^k` is at most `k / 2`. It follows from the collapse above plus

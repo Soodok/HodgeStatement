@@ -26,7 +26,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LIB = os.path.join(ROOT, "HodgeStatement")
 
-EXPECTED_MODULES = 30
+EXPECTED_MODULES = 31
 UPSTREAM_SHA = {
     "ProjectiveVariety": "b140a5b70e78aa060d2703e954715300c24e558d3633fda1bd0884291b350be3",
     "HolomorphicDeRham": "0a446261ab7689d2591a8ba4a57442a32c7166e7a2dad24ec0b09072bff98df0",
@@ -161,6 +161,9 @@ EXTERNAL = {
     "le_iSup", "inf_comm", "conjSubmodule_conjSubmodule",
     # Mathlib lemma names cited by prose.
     "isSheaf_iff_isSheaf_of_type",
+    "span_induction",
+    "coe_sup",
+    "iSup_eq_span",
     # Structure field names cited when describing where a definition reads from.
     "toComplex", "complex", "smul", "comparisonLinearMap", "stupidTruncInclLinearMap",
 }
