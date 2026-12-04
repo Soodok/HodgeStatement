@@ -18,7 +18,7 @@ addition is listed in [`ADDITIONS.md`](ADDITIONS.md).
 | `HodgeStatement.BettiCohomology` | derived sheaf cohomology, hypercohomology, excision/restriction, conjugation, Hodge filtration |
 | `HodgeStatement.Statement` | `GeneralizedHodgeConjecture`, `OrdinaryHodgeConjecture` |
 | `HodgeStatement.SanityChecks` | non-vacuity: filtration decreasing and starting at `⊤`, `ℂℙ^0` has dimension 0 |
-| `HodgeStatement.` *(19 more)* | the structure theorems below |
+| `HodgeStatement.` *(20 more)* | the structure theorems below |
 | `HodgeStatement.Faithful` | the production entry point |
 
 The first five are upstream. The rest are ours.
@@ -26,7 +26,7 @@ The first five are upstream. The rest are ours.
 ## What the additions establish
 
 The upstream statement is faithful but says nothing about the **structure** of the objects in it.
-The 20 extra modules prove that the definitions behave as the textbook says they should — which is
+The 21 extra modules prove that the definitions behave as the textbook says they should — which is
 what makes the statement checkable by a reader rather than merely well-typed:
 
 **The Hodge side meets the textbook condition.**
@@ -45,10 +45,16 @@ complexification does. Non-trivial: it needs a `ℚ`-linear left inverse of `ℚ
 because `ℚ` is a division ring — a ring homomorphism `ℂ → ℚ` does **not** exist and is not what
 is needed. (Credit: `hodge-computer/statement` PR #1.)
 
-**The coniveau predicates are monotone, and the unconditional case is genuinely unconditional.**
+**The coniveau predicates are monotone, and the unconditional range is wider than it looked.**
 `hasHodgeConiveau_antitone`, `hasGeometricConiveau_antitone`, and
-`generalizedHodgeConjecture_of_lt_unconditional`: for `k < c` the generalized conjecture holds
-with **no hypotheses at all**, in both directions.
+`generalizedHodgeConjecture_of_lt_two_mul_unconditional`: for `k < 2c` the generalized conjecture
+holds with **no hypotheses at all**.
+
+Why `2c` and not `c`: `HasHodgeConiveau` asks for an index `p` with `c ≤ p` **and** `c ≤ k - p`.
+Both together force `2c ≤ k` (`two_mul_le_of_both`), so the defining family is already empty
+below `2c`. And the bound is attained — at `k = 2c` the index `p = c` works
+(`exists_index_of_two_mul_le`) — so it cannot be pushed further. This strictly widens the earlier
+`k < c` result, which remains as `generalizedHodgeConjecture_of_lt_two_mul_subsumes`.
 
 **The easy direction of the Hodge conjecture, for every cycle class.**
 `hodgeConjecture_holds_for_cycleClasses`: a class coming from a codimension-`p` algebraic cycle

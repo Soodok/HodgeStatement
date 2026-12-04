@@ -21,6 +21,7 @@ import HodgeStatement.VacuityAudit
 import HodgeStatement.ConiveauMeet
 import HodgeStatement.HodgeComponentVanishing
 import HodgeStatement.ConiveauUnconditional
+import HodgeStatement.ConiveauTwoMul
 import HodgeStatement.OrdinarySingleClass
 import HodgeStatement.DomainInhabited
 
@@ -383,6 +384,14 @@ theorem clayHodgeFaithful_out_of_degree {N d : Nat} (X : SmoothProjectiveVariety
     (hc : k < c) (H : Submodule Rat (BettiQ X.topCat k))
     (h : HasHodgeConiveau X k c H) : HasGeometricConiveau X k c H := 
   generalizedHodgeConjecture_of_lt_unconditional X hc H h
+
+/-- **The range is `k < 2c`, not `k < c`.**  Both constraints `c ≤ p` and `c ≤ k - p` force
+`2 * c ≤ k`, so the hypothesis already collapses to `complexify H = ⊥` there -- and the bound is
+attained at `k = 2c`.  This strictly widens `clayHodgeFaithful_out_of_degree`. -/
+theorem clayHodgeFaithful_out_of_range {N d : Nat} (X : SmoothProjectiveVariety N d) {k c : Nat}
+    (hc : k < 2 * c) (H : Submodule Rat (BettiQ X.topCat k))
+    (h : HasHodgeConiveau X k c H) : HasGeometricConiveau X k c H :=
+  generalizedHodgeConjecture_of_lt_two_mul_unconditional X hc H h
 
 /-- **For one class, the coniveau hypothesis and Hodge-component membership are the same condition.**
 

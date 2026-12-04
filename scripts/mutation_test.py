@@ -108,8 +108,22 @@ def _(t):
 
 @static("wrong module count in README", "README module count matches the tree")
 def _(t):
-    edit(os.path.join(t, "README.md"),
-         lambda s: s.replace("The 20 extra modules prove", "The 21 extra modules prove"))
+    """Bump whatever number the README currently claims.
+
+    This used to hard-code the literal "20 -> 21".  When the README legitimately became 21, the
+    substitution matched nothing, the mutation silently did nothing, and the check reported
+    "DID NOT FIRE" -- a stale mutation that looks like a broken check.  Matching the number with a
+    regex means the mutation cannot go stale as the tree changes.
+    """
+    import re
+    path = os.path.join(t, "README.md")
+    body = io.open(path, encoding="utf-8").read()
+    m = re.search(r"(The )([0-9]+)( extra modules prove)", body)
+    if m is None:
+        raise AssertionError("README no longer contains the phrase this mutation targets")
+    n = int(m.group(2)) + 1
+    body = body[:m.start()] + m.group(1) + str(n) + m.group(3) + body[m.end():]
+    io.open(path, "w", encoding="utf-8", newline=chr(10)).write(body)
 
 
 @inplace("make the negative probe provable", "negative-control probe fails as intended",

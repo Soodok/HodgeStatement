@@ -73,4 +73,22 @@ example {N d : ℕ} (X : SmoothProjectiveVariety N d) {k c : ℕ} (hc : k < c)
     HasGeometricConiveau X k c H :=
   clayHodgeFaithful_out_of_degree X hc H h
 
+
+ /-- The widened range: `k < 2c`, not `k < c`, with no hypotheses. -/
+ example {N d : ℕ} (X : SmoothProjectiveVariety N d) {k c : ℕ} (hc : k < 2 * c)
+     (H : Submodule ℚ (BettiQ X.topCat k)) (h : HasHodgeConiveau X k c H) :
+     HasGeometricConiveau X k c H :=
+   clayHodgeFaithful_out_of_range X hc H h
+
+ /-- The old `k < c` statement is an instance of the widened one. -/
+ example {N d : ℕ} (X : SmoothProjectiveVariety N d) {k c : ℕ} (hc : k < c)
+     (H : Submodule ℚ (BettiQ X.topCat k)) (h : HasHodgeConiveau X k c H) :
+     HasGeometricConiveau X k c H :=
+   clayHodgeFaithful_out_of_range X (by omega) H h
+
+ /-- The bound is attained: at `k = 2c` an admissible index exists, so the collapse to
+ `complexify H = ⊥` fails and the argument cannot be pushed further. -/
+ example {k c : ℕ} (hc : 2 * c ≤ k) : ∃ p : Fin (k + 1), c ≤ p.1 ∧ c ≤ k - p.1 :=
+   exists_index_of_two_mul_le hc
+
 end Tests.Faithful
