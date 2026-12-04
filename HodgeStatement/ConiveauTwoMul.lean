@@ -98,4 +98,32 @@ theorem generalizedHodgeConjecture_of_lt_two_mul_subsumes {N d : ℕ}
     HasGeometricConiveau X k c H :=
   generalizedHodgeConjecture_of_lt_two_mul_unconditional X (by omega) H h
 
+/-! ### 3. The degree bound on a nonzero Hodge-coniveau subspace -/
+
+/-- **A nonzero rational subspace of Hodge coniveau `≥ c` cannot live in degree `k < 2c`.**
+
+This is the bound Grothendieck writes down: the Hodge coniveau of a nonzero class in `H^k` is at
+most `k / 2`.  The proof is short only because the work is already done -- `k < 2c` forces
+`complexify H = β` by `hasHodgeConiveau_eq_bot_of_lt_two_mul`, and injectivity of complexification
+turns that into `H = β`, contradicting nonzero-ness.
+
+Note the asymmetry with the geometric side: no such bound holds for `HasGeometricConiveau`, because
+`Z` may be chosen with codimension exceeding `k / 2` and the restriction map still kills nothing in
+particular.  Only the Hodge side has this shape constraint. -/
+theorem two_mul_le_of_hasHodgeConiveau {N d : ℕ} (X : SmoothProjectiveVariety N d) {k c : ℕ}
+    {H : Submodule ℚ (BettiQ X.topCat k)} (hH : H ≠ ⊥)
+    (h : HasHodgeConiveau X k c H) : 2 * c ≤ k := by
+  by_contra hlt
+  push_neg at hlt
+  have hbot : complexify H = ⊥ := (hasHodgeConiveau_eq_bot_of_lt_two_mul X hlt H).mp h
+  exact hH ((complexify_eq_bot_iff (X := X.topCat) (k := (k : ℤ)) H).mp hbot)
+
+/-- The same bound stated without a nonzero-ness hypothesis: either `H` vanishes or `2c ≤ k`. -/
+theorem hasHodgeConiveau_two_mul_le_or_bot {N d : ℕ} (X : SmoothProjectiveVariety N d) {k c : ℕ}
+    {H : Submodule ℚ (BettiQ X.topCat k)} (h : HasHodgeConiveau X k c H) :
+    H = ⊥ ∨ 2 * c ≤ k := by
+  by_cases hH : H = ⊥
+  · exact Or.inl hH
+  · exact Or.inr (two_mul_le_of_hasHodgeConiveau X hH h)
+
 end HodgeStatement

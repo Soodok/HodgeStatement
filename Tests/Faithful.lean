@@ -102,4 +102,16 @@ example {N d : ℕ} (X : SmoothProjectiveVariety N d) {k c : ℕ} (hc : k < c)
      x ∈ hodgeComponent X k p q ↔ bettiConj X.topCat (k : ℤ) x ∈ hodgeComponent X k q p :=
    clayHodgeFaithful_mem_component_swap X k p q x
 
+  /-- The degree bound: a nonzero Hodge-coniveau-`c` class cannot occur below degree `2c`. -/
+ example {N d : ℕ} (X : SmoothProjectiveVariety N d) {k c : ℕ}
+     {H : Submodule ℚ (BettiQ X.topCat k)} (hH : H ≠ ⊥)
+     (h : HasHodgeConiveau X k c H) : 2 * c ≤ k :=
+   clayHodgeFaithful_degree_bound X hH h
+
+ /-- Disjunctive form, covering the vanishing case. -/
+ example {N d : ℕ} (X : SmoothProjectiveVariety N d) {k c : ℕ}
+     {H : Submodule ℚ (BettiQ X.topCat k)} (h : HasHodgeConiveau X k c H) :
+     H = ⊥ ∨ 2 * c ≤ k :=
+   clayHodgeFaithful_degree_bound_or_bot X h
+
  end Tests.Faithful

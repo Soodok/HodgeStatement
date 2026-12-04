@@ -408,6 +408,21 @@ theorem clayHodgeFaithful_out_of_range {N d : Nat} (X : SmoothProjectiveVariety 
     (h : HasHodgeConiveau X k c H) : HasGeometricConiveau X k c H :=
   generalizedHodgeConjecture_of_lt_two_mul_unconditional X hc H h
 
+/-- **The degree bound.**  A nonzero rational subspace of Hodge coniveau `≥ c` cannot occur in
+degree `k < 2c`.  This is the constraint Grothendieck records as "the Hodge coniveau of a class
+in `H^k` is at most `k / 2`"; it follows from the collapse proved above. -/
+theorem clayHodgeFaithful_degree_bound {N d : Nat} (X : SmoothProjectiveVariety N d) {k c : Nat}
+    {H : Submodule Rat (BettiQ X.topCat k)} (hH : H ≠ ⊥)
+    (h : HasHodgeConiveau X k c H) : 2 * c ≤ k :=
+  two_mul_le_of_hasHodgeConiveau X hH h
+
+/-- The same bound without assuming `H` nonzero: it vanishes, or `2c ≤ k`. -/
+theorem clayHodgeFaithful_degree_bound_or_bot {N d : Nat} (X : SmoothProjectiveVariety N d)
+    {k c : Nat} {H : Submodule Rat (BettiQ X.topCat k)} (h : HasHodgeConiveau X k c H) :
+    H = ⊥ ∨ 2 * c ≤ k :=
+  hasHodgeConiveau_two_mul_le_or_bot X h
+
+
 /-- **For one class, the coniveau hypothesis and Hodge-component membership are the same condition.**
 
 `HasHodgeConiveau X (2p) p (Q·a)` iff `bettiToComplex a ∈ H^{p,p}`.  This closes the last degree of

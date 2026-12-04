@@ -79,6 +79,12 @@ object rather than a convention. The proof consumes injectivity of conjugation t
 **The filtration actually terminates.** `hodgeComponent_eq_bot_of_gt` and friends: `H^{p,q} = ⊥`
 for `p > d`.
 
+**The degree bound.** `two_mul_le_of_hasHodgeConiveau`: a **nonzero** rational subspace of Hodge
+coniveau `≥ c` cannot occur in degree `k < 2c`. This is the shape constraint Grothendieck records
+— the Hodge coniveau of a class in `H^k` is at most `k / 2`. It follows from the collapse above plus
+injectivity of complexification: at `k < 2c` the hypothesis forces `H = ⊥`. Note it holds only on
+the Hodge side; `HasGeometricConiveau` has no such bound.
+
 ## What is *not* established
 
 Three gaps, named precisely rather than papered over:
